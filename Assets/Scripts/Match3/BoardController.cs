@@ -61,6 +61,8 @@ namespace Match3
         
         void CreateTileObject(Vector2Int position)
         {
+            if (tilePrefab == null) return;
+            
             var tileObj = Instantiate(tilePrefab, tileContainer);
             tileObj.name = $"Tile_{position.x}_{position.y}";
             
@@ -71,14 +73,21 @@ namespace Match3
             // Lưu reference
             tileObjects[position] = tileObj;
             
+            // Đảm bảo tile được active
+            tileObj.SetActive(true);
+            
             UpdateTileVisual(position);
         }
         
         Vector3 GetWorldPosition(Vector2Int boardPos)
         {
-            float x = boardPos.x * (tileSize + spacing);
-            float y = boardPos.y * (tileSize + spacing);
-            return new Vector3(x, y, 0);
+            float tileSpacing = tileSize + spacing;
+            float x = boardPos.x * tileSpacing;
+            float y = boardPos.y * tileSpacing;
+            
+            // Nếu tileContainer có offset, cộng thêm
+            Vector3 containerPos = tileContainer.position;
+            return new Vector3(x + containerPos.x, y + containerPos.y, containerPos.z);
         }
         
         public void UpdateVisuals()
@@ -103,28 +112,61 @@ namespace Match3
             
             if (tile == null)
             {
-                tileObj.SetActive(false);
+                // Nếu tile null, hiển thị tile mặc định (màu xám)
+                tileObj.SetActive(true);
+                var spriteRenderer = tileObj.GetComponent<SpriteRenderer>();
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.color = Color.gray;
+                }
+                tileObj.transform.localScale = Vector3.one * tileSize;
                 return;
             }
             
             tileObj.SetActive(true);
             
-            // Cập nhật màu sắc
-            var renderer = tileObj.GetComponent<Renderer>();
-            if (renderer != null && colorMap.ContainsKey(tile.ColorId))
+            // Cập nhật màu sắc cho 2D
+            var spriteRenderer2 = tileObj.GetComponent<SpriteRenderer>();
+            if (spriteRenderer2 != null)
             {
-                renderer.material.color = colorMap[tile.ColorId];
+                if (colorMap.ContainsKey(tile.ColorId))
+                {
+                    spriteRenderer2.color = colorMap[tile.ColorId];
+                }
+                else
+                {
+                    // Fallback color
+                    spriteRenderer2.color = GetFallbackColor(tile.ColorId);
+                }
             }
             
             // Cập nhật kích thước
             tileObj.transform.localScale = Vector3.one * tileSize;
         }
         
+        Color GetFallbackColor(int colorId)
+        {
+            Color[] fallbackColors = { 
+                Color.red, Color.blue, Color.green, 
+                Color.yellow, Color.magenta, Color.cyan,
+                Color.white, Color.gray, Color.black
+            };
+            return fallbackColors[colorId % fallbackColors.Length];
+        }
+        
         public Vector2Int GetBoardPosition(Vector3 worldPosition)
         {
-            var localPos = tileContainer.InverseTransformPoint(worldPosition);
-            int x = Mathf.RoundToInt(localPos.x / (tileSize + spacing));
-            int y = Mathf.RoundToInt(localPos.y / (tileSize + spacing));
+            // Tính toán ngược lại từ GetWorldPosition
+            float tileSpacing = tileSize + spacing;
+            Vector3 containerPos = tileContainer.position;
+            
+            // Trừ đi offset của container
+            float relativeX = worldPosition.x - containerPos.x;
+            float relativeY = worldPosition.y - containerPos.y;
+            
+            int x = Mathf.RoundToInt(relativeX / tileSpacing);
+            int y = Mathf.RoundToInt(relativeY / tileSpacing);
+            
             return new Vector2Int(x, y);
         }
         

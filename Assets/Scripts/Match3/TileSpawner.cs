@@ -31,6 +31,7 @@ namespace Match3
         
         public void FillEmptyPositions()
         {
+            // Chỉ fill các vị trí trống ở phía trên (sau khi gravity)
             for (int x = 0; x < board.Width; x++)
             {
                 for (int y = 0; y < board.Height; y++)
@@ -42,6 +43,26 @@ namespace Match3
                         board.SetTile(pos, tile);
                     }
                 }
+            }
+            
+            // Kiểm tra và loại bỏ matches ngay lập tức
+            RemoveInitialMatches();
+        }
+        
+        void RemoveInitialMatches()
+        {
+            var matches = board.FindMatches();
+            while (matches.Count > 0)
+            {
+                foreach (var match in matches)
+                {
+                    foreach (var pos in match.Positions)
+                    {
+                        var newTile = CreateRandomTile(pos);
+                        board.SetTile(pos, newTile);
+                    }
+                }
+                matches = board.FindMatches();
             }
         }
     }

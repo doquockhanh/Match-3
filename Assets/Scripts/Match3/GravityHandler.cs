@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using Match3.Core;
 
@@ -27,22 +26,22 @@ namespace Match3
                 hasMoved = false;
                 iterations++;
                 
-                // Xử lý gravity từ dưới lên trên
+                // Xử lý gravity từ dưới lên trên (tiles rơi xuống)
                 for (int x = 0; x < board.Width; x++)
                 {
-                    for (int y = 1; y < board.Height; y++)
+                    for (int y = 0; y < board.Height - 1; y++) // Từ dưới lên
                     {
                         var currentPos = new Vector2Int(x, y);
-                        var belowPos = new Vector2Int(x, y - 1);
+                        var abovePos = new Vector2Int(x, y + 1);
                         
                         var currentTile = board.GetTile(currentPos);
-                        var belowTile = board.GetTile(belowPos);
+                        var aboveTile = board.GetTile(abovePos);
                         
-                        // Nếu tile hiện tại có tile, tile bên dưới trống
-                        if (currentTile != null && belowTile == null)
+                        // Nếu vị trí hiện tại trống, tile phía trên rơi xuống
+                        if (currentTile == null && aboveTile != null)
                         {
-                            board.SetTile(belowPos, currentTile);
-                            board.SetTile(currentPos, null);
+                            board.SetTile(currentPos, aboveTile);
+                            board.SetTile(abovePos, null);
                             hasMoved = true;
                         }
                     }
@@ -62,15 +61,15 @@ namespace Match3
         {
             for (int x = 0; x < board.Width; x++)
             {
-                for (int y = 1; y < board.Height; y++)
+                for (int y = 0; y < board.Height - 1; y++)
                 {
                     var currentPos = new Vector2Int(x, y);
-                    var belowPos = new Vector2Int(x, y - 1);
+                    var abovePos = new Vector2Int(x, y + 1);
                     
                     var currentTile = board.GetTile(currentPos);
-                    var belowTile = board.GetTile(belowPos);
+                    var aboveTile = board.GetTile(abovePos);
                     
-                    if (currentTile != null && belowTile == null)
+                    if (currentTile == null && aboveTile != null)
                     {
                         return true;
                     }

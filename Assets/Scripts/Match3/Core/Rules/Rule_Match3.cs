@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using UnityEngine;
-
 namespace Match3.Core.Rules
 {
     public class Rule_Match3 : IMatchRule

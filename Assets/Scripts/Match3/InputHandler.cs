@@ -16,7 +16,7 @@ namespace Match3
         {
             this.board = board;
             this.onTileSwap = onTileSwap;
-            boardController = FindObjectOfType<BoardController>();
+            boardController = FindFirstObjectByType<BoardController>();
         }
         
         void Update()
@@ -36,6 +36,8 @@ namespace Match3
         
         void HandleMouseClick()
         {
+            if (boardController == null) return;
+            
             Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
             mousePos.z = 0;
             
@@ -89,12 +91,12 @@ namespace Match3
             var tileObj = GameObject.Find($"Tile_{position.x}_{position.y}");
             if (tileObj != null)
             {
-                var renderer = tileObj.GetComponent<Renderer>();
-                if (renderer != null)
+                var spriteRenderer = tileObj.GetComponent<SpriteRenderer>();
+                if (spriteRenderer != null)
                 {
                     if (highlight)
                     {
-                        renderer.material.color = Color.white;
+                        spriteRenderer.color = Color.white;
                     }
                     else
                     {
@@ -102,8 +104,7 @@ namespace Match3
                         var tile = board.GetTile(position);
                         if (tile != null)
                         {
-                            // Cần implement color mapping
-                            renderer.material.color = GetTileColor(tile.ColorId);
+                            spriteRenderer.color = GetTileColor(tile.ColorId);
                         }
                     }
                 }

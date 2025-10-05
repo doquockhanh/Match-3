@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Match3.Core;
+using Match3.Core.Rules;
 
 namespace Match3
 {
@@ -22,7 +23,7 @@ namespace Match3
         private MatchResolver matchResolver;
         private bool isProcessing = false;
         
-        void Start()
+        public void Start()
         {
             InitializeGame();
         }
@@ -34,20 +35,20 @@ namespace Match3
             
             // Tạo resolver với rules
             matchResolver = new MatchResolver();
-            matchResolver.AddRule(new Rules.Rule_Match3());
-            matchResolver.AddRule(new Rules.Rule_Match4_Line());
-            matchResolver.AddRule(new Rules.Rule_Match5_Line());
+            matchResolver.AddRule(new Rule_Match3());
+            matchResolver.AddRule(new Rule_Match4_Line());
+            matchResolver.AddRule(new Rule_Match5_Line());
             
             // Khởi tạo các component
-            boardController.Initialize(board);
             tileSpawner.Initialize(board, colorCount);
             gravityHandler.Initialize(board);
-            inputHandler.Initialize(board, OnTileSwap);
             
-            // Tạo board ban đầu
+            // Tạo board ban đầu TRƯỚC khi khởi tạo BoardController
             FillInitialBoard();
             
-            Debug.Log("Game initialized!");
+            // Khởi tạo BoardController sau khi đã có tiles
+            boardController.Initialize(board);
+            inputHandler.Initialize(board, OnTileSwap);
         }
         
         void FillInitialBoard()
@@ -85,7 +86,10 @@ namespace Match3
         
         void OnTileSwap(Vector2Int from, Vector2Int to)
         {
-            if (isProcessing) return;
+            if (isProcessing) 
+            {
+                return;
+            }
             
             StartCoroutine(ProcessSwap(from, to));
         }
@@ -139,6 +143,11 @@ namespace Match3
             if (newMatches.Count > 0)
             {
                 yield return StartCoroutine(ProcessMatches(newMatches));
+            }
+            else
+            {
+                // Không có matches mới, kết thúc processing
+                isProcessing = false;
             }
         }
         
