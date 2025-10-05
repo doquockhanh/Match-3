@@ -1,0 +1,17 @@
+# User Rules
+
+## File Creation Rules
+- Code ngắn gọn, clean, dễ đọc.
+- Tên biến, tên hàm rõ ràng, không cần comment trừ khi thật sự bắt buộc.
+- Không tạo thêm file hoặc module phụ (như demo, test, doc, editor) nếu không được yêu cầu rõ ràng.
+- Không over-engineer: chỉ giải quyết đúng yêu cầu, không thêm tính năng phụ.
+- Không lặp lại giải thích dài dòng: chỉ cung cấp code + mô tả ngắn gọn nếu cần.
+- Nếu có nhiều cách giải quyết → ưu tiên cách đơn giản, dễ maintain.
+- Nếu cần mở rộng, hãy gợi ý ngắn gọn ở cuối, nhưng không tự triển khai thêm.
+
+## Language Rules
+- Luôn trả lời bằng Tiếng Việt
+
+## Workflow Rules
+- Luôn đọc và tuân thủ các rules trong file này
+- Kiểm tra rules trước khi tạo bất kỳ file nào
