@@ -23,10 +23,13 @@ namespace Match3
         public TileSpawner tileSpawner;
         public GravityHandler gravityHandler;
         public InputHandler inputHandler;
+        [Header("Animation")]
+        public Match3AnimationConfig animationConfig;
 
         private Board board;
         private MatchResolver matchResolver;
         private bool isProcessing = false;
+        private AnimationPlayerDOTween animationPlayer;
 
         void Start()
         {
@@ -49,6 +52,12 @@ namespace Match3
 
             boardController.Initialize(board);
             inputHandler.Initialize(board, OnTileSwap);
+
+            if (animationConfig == null)
+            {
+                animationConfig = ScriptableObject.CreateInstance<Match3AnimationConfig>();
+            }
+            animationPlayer = new AnimationPlayerDOTween(boardController, animationConfig);
         }
 
         void FillInitialBoard()
@@ -106,8 +115,9 @@ namespace Match3
         {
             isProcessing = true;
 
-            // Animate swap visuals
-            yield return StartCoroutine(boardController.AnimateSwap(from, to));
+            // Animate swap via action batch
+            var swapBatch = new List<IGameAction> { new SwapAction(from, to) };
+            yield return animationPlayer.PlayBatchAsync(swapBatch).AsIEnumerator();
 
             // Apply logical swap
             board.Swap(from, to);
@@ -123,7 +133,8 @@ namespace Match3
             {
                 // không có match → revert swap
                 // revert visual
-                yield return StartCoroutine(boardController.AnimateSwapBack(from, to));
+                var revertBatch = new List<IGameAction> { new SwapAction(from, to) };
+                yield return animationPlayer.PlayBatchAsync(revertBatch).AsIEnumerator();
                 // revert logic
                 board.Swap(from, to);
                 boardController.UpdateVisuals();
@@ -157,13 +168,11 @@ namespace Match3
             var actions = matchResolver.Resolve(matches);
             board.ApplyActions(actions);
 
-            // Animate clear on all matched positions
+            // Animate clear via action
             var clearPositions = new List<Vector2Int>();
-            foreach (var m in matches)
-            {
-                clearPositions.AddRange(m.Positions);
-            }
-            yield return StartCoroutine(boardController.AnimateClear(clearPositions));
+            foreach (var m in matches) clearPositions.AddRange(m.Positions);
+            var clearBatch = new List<IGameAction> { new ClearAction(clearPositions) };
+            yield return animationPlayer.PlayBatchAsync(clearBatch).AsIEnumerator();
 
             boardController.UpdateVisuals();
 
@@ -176,7 +185,7 @@ namespace Match3
 
         IEnumerator ProcessGravityAndSpawn()
         {
-            // xử lý rơi
+            // xử lý rơi logic
             yield return StartCoroutine(gravityHandler.ProcessGravity());
 
             var emptyPositions = gravityHandler.GetEmptyPositionsAfterGravity();
@@ -190,8 +199,21 @@ namespace Match3
                 }
 
                 boardController.UpdateVisuals();
-                // Animate spawn for new tiles
-                yield return StartCoroutine(boardController.AnimateSpawn(emptyPositions));
+                // Animate fall & spawn via actions
+                var fallTo = gravityHandler.GetLastFallData()?.toPositions;
+                var batch = new List<IGameAction>();
+                if (fallTo != null && fallTo.Count > 0)
+                {
+                    foreach (var to in fallTo) batch.Add(new FallAction(to));
+                }
+                if (emptyPositions.Count > 0)
+                {
+                    batch.Add(new SpawnAction(emptyPositions));
+                }
+                if (batch.Count > 0)
+                {
+                    yield return animationPlayer.PlayBatchAsync(batch).AsIEnumerator();
+                }
             }
         }
     }

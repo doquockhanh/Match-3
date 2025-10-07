@@ -20,10 +20,10 @@ namespace Match3
         {
             int colorId = random.Next(0, colorCount);
             int tileId = position.x * board.Height + position.y; // Unique ID
-            return new Tile(tileId, colorId, TileType.Normal);
+            return new Tile(tileId, colorId, TileType.Attack);
         }
         
-        public Tile CreateTile(int colorId, TileType type = TileType.Normal)
+        public Tile CreateTile(int colorId, TileType type = TileType.Attack)
         {
             int tileId = random.Next(1000, 9999); // Random unique ID
             return new Tile(tileId, colorId, type);

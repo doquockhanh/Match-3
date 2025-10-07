@@ -10,13 +10,21 @@ namespace Match3
     {
         [Header("UI References")]
         public Transform tileContainer;
-        public GameObject tilePrefab;
+        // Legacy single prefab is replaced by per-type prefabs
+        [Header("Tile Prefabs by Type (ColorId → Type)")]
+        public GameObject attackTilePrefab; // ColorId 0
+        public GameObject critTilePrefab;   // ColorId 1
+        public GameObject healTilePrefab;   // ColorId 2
+        public GameObject sealTilePrefab;   // ColorId 3
+        public GameObject manaTilePrefab;   // ColorId 4
+        public GameObject expTilePrefab;    // ColorId 5
         public float tileSize = 1f;
         public float spacing = 0.1f;
         
         private Board board;
         private Dictionary<Vector2Int, GameObject> tileObjects;
-        private Dictionary<int, Color> colorMap;
+        // Track which visual key is currently instantiated at a position to allow swapping prefabs when type changes
+        private Dictionary<Vector2Int, string> currentVisualKeyByPos;
         
         public Dictionary<Vector2Int, GameObject> GetTileObjects()
         {
@@ -27,21 +35,8 @@ namespace Match3
         {
             this.board = board;
             tileObjects = new Dictionary<Vector2Int, GameObject>();
-            CreateColorMap();
+            currentVisualKeyByPos = new Dictionary<Vector2Int, string>();
             CreateTileObjects();
-        }
-        
-        void CreateColorMap()
-        {
-            colorMap = new Dictionary<int, Color>
-            {
-                {0, Color.red},
-                {1, Color.blue},
-                {2, Color.green},
-                {3, Color.yellow},
-                {4, Color.magenta},
-                {5, Color.cyan}
-            };
         }
         
         void CreateTileObjects()
@@ -53,6 +48,7 @@ namespace Match3
                     DestroyImmediate(kvp.Value);
             }
             tileObjects.Clear();
+            currentVisualKeyByPos.Clear();
             
             // Tạo tiles mới
             for (int x = 0; x < board.Width; x++)
@@ -67,10 +63,22 @@ namespace Match3
         
         void CreateTileObject(Vector2Int position)
         {
-            if (tilePrefab == null) return;
-            
-            var tileObj = Instantiate(tilePrefab, tileContainer);
-            tileObj.name = $"Tile_{position.x}_{position.y}";
+            // Instantiate based on the tile type at this position
+            var tile = board.GetTile(position);
+
+            var prefab = GetPrefabForTile(tile);
+            var tileObj = prefab != null ? Instantiate(prefab, tileContainer) : new GameObject($"Tile_{position.x}_{position.y}");
+            if (prefab == null)
+            {
+                tileObj.transform.SetParent(tileContainer, false);
+                tileObj.name = $"Tile_{position.x}_{position.y}";
+            }
+            else
+            {
+                string key = GetVisualKey(tile);
+                tileObj.name = $"Tile_{position.x}_{position.y}_{key}";
+                currentVisualKeyByPos[position] = key;
+            }
             
             // Đặt vị trí - sử dụng local position trong tileContainer
             var localPos = GetLocalPosition(position);
@@ -132,48 +140,59 @@ namespace Match3
             }
             
             tileObj.SetActive(true);
-            
-            // Cập nhật màu sắc cho 2D
-            var spriteRenderer = tileObj.GetComponent<SpriteRenderer>();
-            if (spriteRenderer != null)
+
+            // Ensure correct prefab is used for this tile; recreate if necessary
+            string desiredKey = GetVisualKey(tile);
+            string currentKey = currentVisualKeyByPos.ContainsKey(position) ? currentVisualKeyByPos[position] : null;
+            if (desiredKey != currentKey)
             {
-                if (colorMap.ContainsKey(tile.ColorId))
+                // Destroy old and instantiate new prefab
+                if (tileObj != null)
                 {
-                    spriteRenderer.color = colorMap[tile.ColorId];
+                    DestroyImmediate(tileObj);
                 }
-                else
-                {
-                    // Fallback color
-                    spriteRenderer.color = GetFallbackColor(tile.ColorId);
-                }
+                var prefab = GetPrefabForTile(tile);
+                var newObj = prefab != null ? Instantiate(prefab, tileContainer) : new GameObject($"Tile_{position.x}_{position.y}");
+                newObj.transform.localPosition = GetLocalPosition(position);
+                newObj.name = prefab != null ? $"Tile_{position.x}_{position.y}_{desiredKey}" : $"Tile_{position.x}_{position.y}";
+                tileObjects[position] = newObj;
+                currentVisualKeyByPos[position] = desiredKey;
+                tileObj = newObj;
             }
-            
-            // Cập nhật kích thước và hiệu ứng cho special tiles
-            switch (tile.Type)
+
+            // Normalize scale
+            tileObj.transform.localScale = Vector3.one * tileSize;
+        }
+
+        string GetVisualKey(Tile tile)
+        {
+            if (tile == null) return "none";
+            // Map ColorId to a semantic key
+            switch (tile.ColorId)
             {
-                case TileType.Striped:
-                    tileObj.transform.localScale = Vector3.one * tileSize * 1.2f;
-                    break;
-                case TileType.Rainbow:
-                    tileObj.transform.localScale = Vector3.one * tileSize * 1.5f;
-                    break;
-                case TileType.Bomb:
-                    tileObj.transform.localScale = Vector3.one * tileSize * 1.3f;
-                    break;
-                default:
-                    tileObj.transform.localScale = Vector3.one * tileSize;
-                    break;
+                case 0: return "attack";
+                case 1: return "crit";
+                case 2: return "heal";
+                case 3: return "seal";
+                case 4: return "mana";
+                case 5: return "exp";
+                default: return "attack"; // fallback
             }
         }
-        
-        Color GetFallbackColor(int colorId)
+
+        GameObject GetPrefabForTile(Tile tile)
         {
-            Color[] fallbackColors = { 
-                Color.red, Color.blue, Color.green, 
-                Color.yellow, Color.magenta, Color.cyan,
-                Color.white, Color.gray, Color.black
-            };
-            return fallbackColors[colorId % fallbackColors.Length];
+            if (tile == null) return null;
+            switch (GetVisualKey(tile))
+            {
+                case "attack": return attackTilePrefab;
+                case "crit":   return critTilePrefab;
+                case "heal":   return healTilePrefab;
+                case "seal":   return sealTilePrefab;
+                case "mana":   return manaTilePrefab;
+                case "exp":    return expTilePrefab;
+                default: return attackTilePrefab;
+            }
         }
         
         public Vector2Int GetBoardPosition(Vector3 worldPosition)

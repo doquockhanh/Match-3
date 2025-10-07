@@ -188,16 +188,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 009c050c79fbe0849a2288bd02ef5cb5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  boardWidth: 7
-  boardHeight: 7
+  boardWidth: 10
+  boardHeight: 10
   colorCount: 6
   matchDelay: 1
   gravityDelay: 0
-  enableDebugDelays: 1
+  enableDebugDelays: 0
   boardController: {fileID: 1034353265}
   tileSpawner: {fileID: 42355085}
   gravityHandler: {fileID: 42355084}
   inputHandler: {fileID: 42355083}
+  animationConfig: {fileID: 11400000, guid: 00a7719319508c448b6ab53f903fa084, type: 2}
 --- !u!4 &42355087
 Transform:
   m_ObjectHideFlags: 0
@@ -225,6 +226,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -319,7 +321,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 5.625
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -350,6 +352,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c88f5cead0c0b2a4eb05b5900433f8d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_ComponentVersion: 1
+  m_AssetsPPU: 16
+  m_RefResolutionX: 320
+  m_RefResolutionY: 180
+  m_CropFrame: 4
+  m_GridSnapping: 1
+  m_FilterMode: 0
+  m_UpscaleRT: 0
+  m_PixelSnapping: 0
+  m_CropFrameX: 0
+  m_CropFrameY: 0
+  m_StretchFill: 0
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -464,7 +490,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tileContainer: {fileID: 1226235469}
-  tilePrefab: {fileID: 777824374389756394, guid: dd04d76c955b9ad419f903e551547eec, type: 3}
+  attackTilePrefab: {fileID: 1985845362951027192, guid: 20029467947db0e428a099fbb2681971, type: 3}
+  critTilePrefab: {fileID: 118841609103622908, guid: 0a1142adc2832f64e86b35fecc7d2374, type: 3}
+  healTilePrefab: {fileID: 827882925843042666, guid: 59967a5667dd1ff4aa33a99492caaeca, type: 3}
+  sealTilePrefab: {fileID: 2112384102337784956, guid: 9328b8b35ebd1ee4aa898ef933d85af5, type: 3}
+  manaTilePrefab: {fileID: 2923689311654757588, guid: a7b83f6d74412404ea5075d7d37cf61d, type: 3}
+  expTilePrefab: {fileID: 8025595893116418289, guid: ef019ac598489a34c83ed6ad1c93f622, type: 3}
   tileSize: 1
   spacing: 0.1
 --- !u!4 &1034353266

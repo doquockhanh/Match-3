@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Match3.Core
 {
     public class Tile
@@ -8,7 +6,7 @@ namespace Match3.Core
         public int ColorId { get; set; }
         public TileType Type { get; set; }
         
-        public Tile(int id, int colorId, TileType type = TileType.Normal)
+        public Tile(int id, int colorId, TileType type = TileType.Attack)
         {
             Id = id;
             ColorId = colorId;
@@ -28,11 +26,12 @@ namespace Match3.Core
     
     public enum TileType
     {
-        Normal,
-        Striped,
-        Wrapped,
-        Bomb,
-        Rainbow
+        Attack,
+        Defence,
+        Heath,
+        Mana,
+        Crit,
+        Exp
     }
 }
 

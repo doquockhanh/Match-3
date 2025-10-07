@@ -10,6 +10,7 @@ namespace Match3
     {
         public List<Vector2Int> positions = new List<Vector2Int>();
         public List<Vector3> targetPositions = new List<Vector3>();
+        public List<Vector2Int> toPositions = new List<Vector2Int>();
     }
 
     [System.Serializable]
@@ -68,12 +69,13 @@ namespace Match3
 
                             lastFallData.positions.Add(abovePos);
                             lastFallData.targetPositions.Add(GetLocalPosition(currentPos));
+                            lastFallData.toPositions.Add(currentPos);
                         }
                     }
                 }
 
                 if (hasMoved)
-                    yield return new WaitForSeconds(0.1f);
+                    yield return null;
             }
 
             // Bước 2: xác định vị trí trống (để spawn tile mới)
