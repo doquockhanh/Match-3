@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 using Match3.Core;
+using DG.Tweening;
 
 namespace Match3
 {
@@ -197,5 +199,83 @@ namespace Match3
             return position.x >= 0 && position.x < board.Width && 
                    position.y >= 0 && position.y < board.Height;
         }
+		
+		// Animation APIs
+		public IEnumerator AnimateSwap(Vector2Int a, Vector2Int b, float duration = 0.18f)
+		{
+			if (!tileObjects.ContainsKey(a) || !tileObjects.ContainsKey(b)) yield break;
+			var goA = tileObjects[a];
+			var goB = tileObjects[b];
+			var posA = GetLocalPosition(a);
+			var posB = GetLocalPosition(b);
+			var seq = DOTween.Sequence();
+			seq.Join(goA.transform.DOLocalMove(posB, duration).SetEase(Ease.InOutSine));
+			seq.Join(goB.transform.DOLocalMove(posA, duration).SetEase(Ease.InOutSine));
+			yield return seq.WaitForCompletion();
+		}
+
+		public IEnumerator AnimateSwapBack(Vector2Int a, Vector2Int b, float duration = 0.18f)
+		{
+			// simply animate back to their own cells
+			yield return AnimateSwap(a, b, duration);
+		}
+
+		public IEnumerator AnimateClear(IEnumerable<Vector2Int> positions, float duration = 0.15f)
+		{
+			var seq = DOTween.Sequence();
+			foreach (var pos in positions)
+			{
+				if (!tileObjects.ContainsKey(pos)) continue;
+				var go = tileObjects[pos];
+				if (go == null) continue;
+				var sr = go.GetComponent<SpriteRenderer>();
+				var s = DOTween.Sequence();
+				s.Join(go.transform.DOScale(0.2f, duration));
+				if (sr != null) s.Join(sr.DOFade(0f, duration));
+				s.OnComplete(() =>
+				{
+					// keep object but invisible; UpdateVisuals will manage active state
+					go.transform.localScale = Vector3.one * tileSize;
+					if (sr != null) sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, 1f);
+					go.SetActive(false);
+				});
+				seq.Join(s);
+			}
+			yield return seq.WaitForCompletion();
+		}
+
+		public IEnumerator AnimateFall(IEnumerable<Vector2Int> toPositions, float baseDuration = 0.18f)
+		{
+			var seq = DOTween.Sequence();
+			float step = tileSize + spacing;
+			foreach (var to in toPositions)
+			{
+				if (!tileObjects.ContainsKey(to)) continue;
+				var go = tileObjects[to];
+				if (go == null) continue;
+				var target = GetLocalPosition(to);
+				// start a bit above then fall to target
+				go.transform.localPosition = target + Vector3.up * (step * 1.0f);
+				seq.Join(go.transform.DOLocalMove(target, baseDuration).SetEase(Ease.InQuad));
+			}
+			yield return seq.WaitForCompletion();
+		}
+
+		public IEnumerator AnimateSpawn(IEnumerable<Vector2Int> positions, float duration = 0.2f)
+		{
+			var seq = DOTween.Sequence();
+			float step = tileSize + spacing;
+			foreach (var pos in positions)
+			{
+				if (!tileObjects.ContainsKey(pos)) continue;
+				var go = tileObjects[pos];
+				if (go == null) continue;
+				var target = GetLocalPosition(pos);
+				go.SetActive(true);
+				go.transform.localPosition = target + Vector3.up * (step * 1.5f);
+				seq.Join(go.transform.DOLocalMove(target, duration).SetEase(Ease.OutCubic));
+			}
+			yield return seq.WaitForCompletion();
+		}
     }
 }
