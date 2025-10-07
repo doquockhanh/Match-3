@@ -3,7 +3,7 @@ using Match3.Core;
 
 namespace Match3
 {
-    public class TileSpawner : MonoBehaviour
+    public class RuneSpawner : MonoBehaviour
     {
         private Board board;
         private int colorCount;
@@ -16,17 +16,17 @@ namespace Match3
             random = new System.Random();
         }
         
-        public Tile CreateRandomTile(Vector2Int position)
+        public Rune CreateRandomRune(Vector2Int position)
         {
             int colorId = random.Next(0, colorCount);
-            int tileId = position.x * board.Height + position.y; // Unique ID
-            return new Tile(tileId, colorId, TileType.Attack);
+            int RuneId = position.x * board.Height + position.y; // Unique ID
+            return new Rune(RuneId, colorId, RuneType.Attack);
         }
         
-        public Tile CreateTile(int colorId, TileType type = TileType.Attack)
+        public Rune CreateRune(int colorId, RuneType type = RuneType.Attack)
         {
-            int tileId = random.Next(1000, 9999); // Random unique ID
-            return new Tile(tileId, colorId, type);
+            int RuneId = random.Next(1000, 9999); // Random unique ID
+            return new Rune(RuneId, colorId, type);
         }
         
         public void FillEmptyPositions()
@@ -37,10 +37,10 @@ namespace Match3
                 for (int y = 0; y < board.Height; y++)
                 {
                     var pos = new Vector2Int(x, y);
-                    if (board.GetTile(pos) == null)
+                    if (board.GetRune(pos) == null)
                     {
-                        var tile = CreateRandomTile(pos);
-                        board.SetTile(pos, tile);
+                        var Rune = CreateRandomRune(pos);
+                        board.SetRune(pos, Rune);
                     }
                 }
             }
@@ -58,8 +58,8 @@ namespace Match3
                 {
                     foreach (var pos in match.Positions)
                     {
-                        var newTile = CreateRandomTile(pos);
-                        board.SetTile(pos, newTile);
+                        var newRune = CreateRandomRune(pos);
+                        board.SetRune(pos, newRune);
                     }
                 }
                 matches = board.FindMatches();

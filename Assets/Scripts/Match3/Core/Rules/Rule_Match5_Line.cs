@@ -10,8 +10,8 @@ namespace Match3.Core.Rules
         {
             if (match.Positions.Count >= 5 && IsLinePattern(match.Positions))
             {
-                // Chỉ trả về action remove tiles gốc
-                // Special tile sẽ được tạo trong GameManager
+                // Chỉ trả về action remove Runes gốc
+                // Special Rune sẽ được tạo trong GameManager
                 return new MatchAction(MatchActionType.Remove, match.Positions);
             }
             

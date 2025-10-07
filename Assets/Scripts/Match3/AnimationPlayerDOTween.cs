@@ -43,7 +43,7 @@ namespace Match3
 
 		Tween PlaySwap(Match3.Core.SwapAction act)
 		{
-			var dict = boardView.GetTileObjects();
+			var dict = boardView.GetRuneObjects();
 			if (!dict.ContainsKey(act.from) || !dict.ContainsKey(act.to)) return DOTween.Sequence();
 			var goA = dict[act.from];
 			var goB = dict[act.to];
@@ -58,7 +58,7 @@ namespace Match3
 		Tween PlayClear(Match3.Core.ClearAction act)
 		{
 			var s = DOTween.Sequence();
-			var dict = boardView.GetTileObjects();
+			var dict = boardView.GetRuneObjects();
 			foreach (var pos in act.positions)
 			{
 				if (!dict.ContainsKey(pos)) continue;
@@ -70,7 +70,7 @@ namespace Match3
 				if (sr != null) one.Join(sr.DOFade(0f, config.clearDuration).SetEase(config.clearEase));
 				one.OnComplete(() =>
 				{
-					go.transform.localScale = Vector3.one * boardView.tileSize;
+					go.transform.localScale = Vector3.one * boardView.RuneSize;
 					if (sr != null) sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, 1f);
 					go.SetActive(false);
 				});
@@ -81,11 +81,11 @@ namespace Match3
 
 		Tween PlayFall(Match3.Core.FallAction act)
 		{
-			var dict = boardView.GetTileObjects();
+			var dict = boardView.GetRuneObjects();
 			if (!dict.ContainsKey(act.to)) return DOTween.Sequence();
 			var go = dict[act.to];
 			var target = boardView.GetLocalPosition(act.to);
-			float step = boardView.tileSize + boardView.spacing;
+			float step = boardView.RuneSize + boardView.spacing;
 			go.transform.localPosition = target + Vector3.up * step; // simple 1-cell fall visual
 			float duration = Mathf.Clamp(config.fallBaseDuration + config.fallPerCellDuration * 1f, 0f, config.fallMaxDuration);
 			return go.transform.DOLocalMove(target, duration).SetEase(config.fallEase);
@@ -94,8 +94,8 @@ namespace Match3
 		Tween PlaySpawn(Match3.Core.SpawnAction act)
 		{
 			var s = DOTween.Sequence();
-			var dict = boardView.GetTileObjects();
-			float step = boardView.tileSize + boardView.spacing;
+			var dict = boardView.GetRuneObjects();
+			float step = boardView.RuneSize + boardView.spacing;
 			foreach (var pos in act.positions)
 			{
 				if (!dict.ContainsKey(pos)) continue;

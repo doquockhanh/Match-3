@@ -1,36 +1,36 @@
 namespace Match3.Core
 {
-    public class Tile
+    public class Rune
     {
         public int Id { get; set; }
         public int ColorId { get; set; }
-        public TileType Type { get; set; }
+        public RuneType Type { get; set; }
         
-        public Tile(int id, int colorId, TileType type = TileType.Attack)
+        public Rune(int id, int colorId, RuneType type = RuneType.Attack)
         {
             Id = id;
             ColorId = colorId;
             Type = type;
         }
         
-        public Tile Clone()
+        public Rune Clone()
         {
-            return new Tile(Id, ColorId, Type);
+            return new Rune(Id, ColorId, Type);
         }
         
         public override string ToString()
         {
-            return $"Tile(Id:{Id}, Color:{ColorId}, Type:{Type})";
+            return $"Rune(Id:{Id}, Color:{ColorId}, Type:{Type})";
         }
     }
     
-    public enum TileType
+    public enum RuneType
     {
         Attack,
         Defence,
         Heath,
         Mana,
-        Crit,
+        Gold,
         Exp
     }
 }

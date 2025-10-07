@@ -9,95 +9,95 @@ namespace Match3
     public class BoardController : MonoBehaviour
     {
         [Header("UI References")]
-        public Transform tileContainer;
+        public Transform RuneContainer;
         // Legacy single prefab is replaced by per-type prefabs
-        [Header("Tile Prefabs by Type (ColorId → Type)")]
-        public GameObject attackTilePrefab; // ColorId 0
-        public GameObject critTilePrefab;   // ColorId 1
-        public GameObject healTilePrefab;   // ColorId 2
-        public GameObject sealTilePrefab;   // ColorId 3
-        public GameObject manaTilePrefab;   // ColorId 4
-        public GameObject expTilePrefab;    // ColorId 5
-        public float tileSize = 1f;
+        [Header("Rune Prefabs by Type (ColorId → Type)")]
+        public GameObject attackRunePrefab; // ColorId 0
+        public GameObject critRunePrefab;   // ColorId 1
+        public GameObject healRunePrefab;   // ColorId 2
+        public GameObject sealRunePrefab;   // ColorId 3
+        public GameObject manaRunePrefab;   // ColorId 4
+        public GameObject expRunePrefab;    // ColorId 5
+        public float RuneSize = 1f;
         public float spacing = 0.1f;
         
         private Board board;
-        private Dictionary<Vector2Int, GameObject> tileObjects;
+        private Dictionary<Vector2Int, GameObject> RuneObjects;
         // Track which visual key is currently instantiated at a position to allow swapping prefabs when type changes
         private Dictionary<Vector2Int, string> currentVisualKeyByPos;
         
-        public Dictionary<Vector2Int, GameObject> GetTileObjects()
+        public Dictionary<Vector2Int, GameObject> GetRuneObjects()
         {
-            return tileObjects;
+            return RuneObjects;
         }
         
         public void Initialize(Board board)
         {
             this.board = board;
-            tileObjects = new Dictionary<Vector2Int, GameObject>();
+            RuneObjects = new Dictionary<Vector2Int, GameObject>();
             currentVisualKeyByPos = new Dictionary<Vector2Int, string>();
-            CreateTileObjects();
+            CreateRuneObjects();
         }
         
-        void CreateTileObjects()
+        void CreateRuneObjects()
         {
-            // Xóa tiles cũ
-            foreach (var kvp in tileObjects)
+            // Xóa Runes cũ
+            foreach (var kvp in RuneObjects)
             {
                 if (kvp.Value != null)
                     DestroyImmediate(kvp.Value);
             }
-            tileObjects.Clear();
+            RuneObjects.Clear();
             currentVisualKeyByPos.Clear();
             
-            // Tạo tiles mới
+            // Tạo Runes mới
             for (int x = 0; x < board.Width; x++)
             {
                 for (int y = 0; y < board.Height; y++)
                 {
                     var pos = new Vector2Int(x, y);
-                    CreateTileObject(pos);
+                    CreateRuneObject(pos);
                 }
             }
         }
         
-        void CreateTileObject(Vector2Int position)
+        void CreateRuneObject(Vector2Int position)
         {
-            // Instantiate based on the tile type at this position
-            var tile = board.GetTile(position);
+            // Instantiate based on the Rune type at this position
+            var Rune = board.GetRune(position);
 
-            var prefab = GetPrefabForTile(tile);
-            var tileObj = prefab != null ? Instantiate(prefab, tileContainer) : new GameObject($"Tile_{position.x}_{position.y}");
+            var prefab = GetPrefabForRune(Rune);
+            var RuneObj = prefab != null ? Instantiate(prefab, RuneContainer) : new GameObject($"Rune_{position.x}_{position.y}");
             if (prefab == null)
             {
-                tileObj.transform.SetParent(tileContainer, false);
-                tileObj.name = $"Tile_{position.x}_{position.y}";
+                RuneObj.transform.SetParent(RuneContainer, false);
+                RuneObj.name = $"Rune_{position.x}_{position.y}";
             }
             else
             {
-                string key = GetVisualKey(tile);
-                tileObj.name = $"Tile_{position.x}_{position.y}_{key}";
+                string key = GetVisualKey(Rune);
+                RuneObj.name = $"Rune_{position.x}_{position.y}_{key}";
                 currentVisualKeyByPos[position] = key;
             }
             
-            // Đặt vị trí - sử dụng local position trong tileContainer
+            // Đặt vị trí - sử dụng local position trong RuneContainer
             var localPos = GetLocalPosition(position);
-            tileObj.transform.localPosition = localPos;
+            RuneObj.transform.localPosition = localPos;
             
             // Lưu reference
-            tileObjects[position] = tileObj;
+            RuneObjects[position] = RuneObj;
             
-            // Đảm bảo tile được active
-            tileObj.SetActive(true);
+            // Đảm bảo Rune được active
+            RuneObj.SetActive(true);
             
-            UpdateTileVisual(position);
+            UpdateRuneVisual(position);
         }
         
         public Vector3 GetLocalPosition(Vector2Int boardPos)
         {
-            float tileSpacing = tileSize + spacing;
-            float x = boardPos.x * tileSpacing;
-            float y = boardPos.y * tileSpacing;
+            float RuneSpacing = RuneSize + spacing;
+            float x = boardPos.x * RuneSpacing;
+            float y = boardPos.y * RuneSpacing;
             
             return new Vector3(x, y, 0);
         }
@@ -106,7 +106,7 @@ namespace Match3
         {
             // Sử dụng local position và chuyển sang world position
             Vector3 localPos = GetLocalPosition(boardPos);
-            return tileContainer.TransformPoint(localPos);
+            return RuneContainer.TransformPoint(localPos);
         }
         
         public void UpdateVisuals()
@@ -116,59 +116,59 @@ namespace Match3
                 for (int y = 0; y < board.Height; y++)
                 {
                     var pos = new Vector2Int(x, y);
-                    UpdateTileVisual(pos);
+                    UpdateRuneVisual(pos);
                 }
             }
         }
         
-        void UpdateTileVisual(Vector2Int position)
+        void UpdateRuneVisual(Vector2Int position)
         {
-            if (!tileObjects.ContainsKey(position))
+            if (!RuneObjects.ContainsKey(position))
                 return;
                 
-            var tileObj = tileObjects[position];
-            var tile = board.GetTile(position);
+            var RuneObj = RuneObjects[position];
+            var Rune = board.GetRune(position);
             
-            // Cập nhật position của tile
-            tileObj.transform.localPosition = GetLocalPosition(position);
+            // Cập nhật position của Rune
+            RuneObj.transform.localPosition = GetLocalPosition(position);
             
-            if (tile == null)
+            if (Rune == null)
             {
-                // Nếu tile null, ẩn tile
-                tileObj.SetActive(false);
+                // Nếu Rune null, ẩn Rune
+                RuneObj.SetActive(false);
                 return;
             }
             
-            tileObj.SetActive(true);
+            RuneObj.SetActive(true);
 
-            // Ensure correct prefab is used for this tile; recreate if necessary
-            string desiredKey = GetVisualKey(tile);
+            // Ensure correct prefab is used for this Rune; recreate if necessary
+            string desiredKey = GetVisualKey(Rune);
             string currentKey = currentVisualKeyByPos.ContainsKey(position) ? currentVisualKeyByPos[position] : null;
             if (desiredKey != currentKey)
             {
                 // Destroy old and instantiate new prefab
-                if (tileObj != null)
+                if (RuneObj != null)
                 {
-                    DestroyImmediate(tileObj);
+                    DestroyImmediate(RuneObj);
                 }
-                var prefab = GetPrefabForTile(tile);
-                var newObj = prefab != null ? Instantiate(prefab, tileContainer) : new GameObject($"Tile_{position.x}_{position.y}");
+                var prefab = GetPrefabForRune(Rune);
+                var newObj = prefab != null ? Instantiate(prefab, RuneContainer) : new GameObject($"Rune_{position.x}_{position.y}");
                 newObj.transform.localPosition = GetLocalPosition(position);
-                newObj.name = prefab != null ? $"Tile_{position.x}_{position.y}_{desiredKey}" : $"Tile_{position.x}_{position.y}";
-                tileObjects[position] = newObj;
+                newObj.name = prefab != null ? $"Rune_{position.x}_{position.y}_{desiredKey}" : $"Rune_{position.x}_{position.y}";
+                RuneObjects[position] = newObj;
                 currentVisualKeyByPos[position] = desiredKey;
-                tileObj = newObj;
+                RuneObj = newObj;
             }
 
             // Normalize scale
-            tileObj.transform.localScale = Vector3.one * tileSize;
+            RuneObj.transform.localScale = Vector3.one * RuneSize;
         }
 
-        string GetVisualKey(Tile tile)
+        string GetVisualKey(Rune Rune)
         {
-            if (tile == null) return "none";
+            if (Rune == null) return "none";
             // Map ColorId to a semantic key
-            switch (tile.ColorId)
+            switch (Rune.ColorId)
             {
                 case 0: return "attack";
                 case 1: return "crit";
@@ -180,31 +180,31 @@ namespace Match3
             }
         }
 
-        GameObject GetPrefabForTile(Tile tile)
+        GameObject GetPrefabForRune(Rune Rune)
         {
-            if (tile == null) return null;
-            switch (GetVisualKey(tile))
+            if (Rune == null) return null;
+            switch (GetVisualKey(Rune))
             {
-                case "attack": return attackTilePrefab;
-                case "crit":   return critTilePrefab;
-                case "heal":   return healTilePrefab;
-                case "seal":   return sealTilePrefab;
-                case "mana":   return manaTilePrefab;
-                case "exp":    return expTilePrefab;
-                default: return attackTilePrefab;
+                case "attack": return attackRunePrefab;
+                case "crit":   return critRunePrefab;
+                case "heal":   return healRunePrefab;
+                case "seal":   return sealRunePrefab;
+                case "mana":   return manaRunePrefab;
+                case "exp":    return expRunePrefab;
+                default: return attackRunePrefab;
             }
         }
         
         public Vector2Int GetBoardPosition(Vector3 worldPosition)
         {
-            // Chuyển từ world position sang local position trong tileContainer
-            Vector3 localPos = tileContainer.InverseTransformPoint(worldPosition);
+            // Chuyển từ world position sang local position trong RuneContainer
+            Vector3 localPos = RuneContainer.InverseTransformPoint(worldPosition);
             
             // Tính toán ngược lại từ GetWorldPosition
-            float tileSpacing = tileSize + spacing;
+            float RuneSpacing = RuneSize + spacing;
             
-            int x = Mathf.RoundToInt(localPos.x / tileSpacing);
-            int y = Mathf.RoundToInt(localPos.y / tileSpacing);
+            int x = Mathf.RoundToInt(localPos.x / RuneSpacing);
+            int y = Mathf.RoundToInt(localPos.y / RuneSpacing);
             
             // Đảm bảo trong phạm vi board
             x = Mathf.Clamp(x, 0, board.Width - 1);
@@ -222,9 +222,9 @@ namespace Match3
 		// Animation APIs
 		public IEnumerator AnimateSwap(Vector2Int a, Vector2Int b, float duration = 0.18f)
 		{
-			if (!tileObjects.ContainsKey(a) || !tileObjects.ContainsKey(b)) yield break;
-			var goA = tileObjects[a];
-			var goB = tileObjects[b];
+			if (!RuneObjects.ContainsKey(a) || !RuneObjects.ContainsKey(b)) yield break;
+			var goA = RuneObjects[a];
+			var goB = RuneObjects[b];
 			var posA = GetLocalPosition(a);
 			var posB = GetLocalPosition(b);
 			var seq = DOTween.Sequence();
@@ -244,8 +244,8 @@ namespace Match3
 			var seq = DOTween.Sequence();
 			foreach (var pos in positions)
 			{
-				if (!tileObjects.ContainsKey(pos)) continue;
-				var go = tileObjects[pos];
+				if (!RuneObjects.ContainsKey(pos)) continue;
+				var go = RuneObjects[pos];
 				if (go == null) continue;
 				var sr = go.GetComponent<SpriteRenderer>();
 				var s = DOTween.Sequence();
@@ -254,7 +254,7 @@ namespace Match3
 				s.OnComplete(() =>
 				{
 					// keep object but invisible; UpdateVisuals will manage active state
-					go.transform.localScale = Vector3.one * tileSize;
+					go.transform.localScale = Vector3.one * RuneSize;
 					if (sr != null) sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, 1f);
 					go.SetActive(false);
 				});
@@ -266,11 +266,11 @@ namespace Match3
 		public IEnumerator AnimateFall(IEnumerable<Vector2Int> toPositions, float baseDuration = 0.18f)
 		{
 			var seq = DOTween.Sequence();
-			float step = tileSize + spacing;
+			float step = RuneSize + spacing;
 			foreach (var to in toPositions)
 			{
-				if (!tileObjects.ContainsKey(to)) continue;
-				var go = tileObjects[to];
+				if (!RuneObjects.ContainsKey(to)) continue;
+				var go = RuneObjects[to];
 				if (go == null) continue;
 				var target = GetLocalPosition(to);
 				// start a bit above then fall to target
@@ -283,11 +283,11 @@ namespace Match3
 		public IEnumerator AnimateSpawn(IEnumerable<Vector2Int> positions, float duration = 0.2f)
 		{
 			var seq = DOTween.Sequence();
-			float step = tileSize + spacing;
+			float step = RuneSize + spacing;
 			foreach (var pos in positions)
 			{
-				if (!tileObjects.ContainsKey(pos)) continue;
-				var go = tileObjects[pos];
+				if (!RuneObjects.ContainsKey(pos)) continue;
+				var go = RuneObjects[pos];
 				if (go == null) continue;
 				var target = GetLocalPosition(pos);
 				go.SetActive(true);

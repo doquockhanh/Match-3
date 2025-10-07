@@ -22,7 +22,7 @@ namespace Match3
     public class GravityHandler : MonoBehaviour
     {
         private Board board;
-        private TileSpawner tileSpawner;
+        private RuneSpawner RuneSpawner;
         private FallData lastFallData;
         private SpawnData lastSpawnData;
         public BoardController boardController;
@@ -30,7 +30,7 @@ namespace Match3
         public void Initialize(Board board)
         {
             this.board = board;
-            tileSpawner = GetComponent<TileSpawner>();
+            RuneSpawner = GetComponent<RuneSpawner>();
 
             if (boardController == null)
                 boardController = GetComponent<BoardController>();
@@ -45,7 +45,7 @@ namespace Match3
             int maxIterations = board.Height;
             int iterations = 0;
 
-            // Bước 1: xử lý gravity cho các tile hiện có
+            // Bước 1: xử lý gravity cho các Rune hiện có
             while (hasMoved && iterations < maxIterations)
             {
                 hasMoved = false;
@@ -58,13 +58,13 @@ namespace Match3
                         var currentPos = new Vector2Int(x, y);
                         var abovePos = new Vector2Int(x, y + 1);
 
-                        var currentTile = board.GetTile(currentPos);
-                        var aboveTile = board.GetTile(abovePos);
+                        var currentRune = board.GetRune(currentPos);
+                        var aboveRune = board.GetRune(abovePos);
 
-                        if (currentTile == null && aboveTile != null)
+                        if (currentRune == null && aboveRune != null)
                         {
-                            board.SetTile(currentPos, aboveTile);
-                            board.SetTile(abovePos, null);
+                            board.SetRune(currentPos, aboveRune);
+                            board.SetRune(abovePos, null);
                             hasMoved = true;
 
                             lastFallData.positions.Add(abovePos);
@@ -78,7 +78,7 @@ namespace Match3
                     yield return null;
             }
 
-            // Bước 2: xác định vị trí trống (để spawn tile mới)
+            // Bước 2: xác định vị trí trống (để spawn Rune mới)
             var emptyPositions = GetEmptyPositions();
             lastSpawnData.positions.AddRange(emptyPositions);
         }
@@ -90,8 +90,8 @@ namespace Match3
                 return boardController.GetLocalPosition(boardPos);
 
             // fallback
-            float tileSpacing = 1.1f;
-            return new Vector3(boardPos.x * tileSpacing, boardPos.y * tileSpacing, 0);
+            float RuneSpacing = 1.1f;
+            return new Vector3(boardPos.x * RuneSpacing, boardPos.y * RuneSpacing, 0);
         }
 
         List<Vector2Int> GetEmptyPositions()
@@ -102,7 +102,7 @@ namespace Match3
                 for (int y = 0; y < board.Height; y++)
                 {
                     var pos = new Vector2Int(x, y);
-                    if (board.GetTile(pos) == null)
+                    if (board.GetRune(pos) == null)
                         emptyPositions.Add(pos);
                 }
             }
@@ -129,10 +129,10 @@ namespace Match3
                     var currentPos = new Vector2Int(x, y);
                     var abovePos = new Vector2Int(x, y + 1);
 
-                    var currentTile = board.GetTile(currentPos);
-                    var aboveTile = board.GetTile(abovePos);
+                    var currentRune = board.GetRune(currentPos);
+                    var aboveRune = board.GetRune(abovePos);
 
-                    if (currentTile == null && aboveTile != null)
+                    if (currentRune == null && aboveRune != null)
                         return true;
                 }
             }

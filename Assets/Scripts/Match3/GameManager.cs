@@ -20,7 +20,7 @@ namespace Match3
 
         [Header("References")]
         public BoardController boardController;
-        public TileSpawner tileSpawner;
+        public RuneSpawner RuneSpawner;
         public GravityHandler gravityHandler;
         public InputHandler inputHandler;
         [Header("Animation")]
@@ -45,13 +45,13 @@ namespace Match3
             matchResolver.AddRule(new Rule_Match4_Line());
             matchResolver.AddRule(new Rule_Match5_Line());
 
-            tileSpawner.Initialize(board, colorCount);
+            RuneSpawner.Initialize(board, colorCount);
             gravityHandler.Initialize(board);
 
             FillInitialBoard();
 
             boardController.Initialize(board);
-            inputHandler.Initialize(board, OnTileSwap);
+            inputHandler.Initialize(board, OnRuneSwap);
 
             if (animationConfig == null)
             {
@@ -67,8 +67,8 @@ namespace Match3
                 for (int y = 0; y < boardHeight; y++)
                 {
                     var pos = new Vector2Int(x, y);
-                    var tile = tileSpawner.CreateRandomTile(pos);
-                    board.SetTile(pos, tile);
+                    var Rune = RuneSpawner.CreateRandomRune(pos);
+                    board.SetRune(pos, Rune);
                 }
             }
 
@@ -86,8 +86,8 @@ namespace Match3
                 {
                     foreach (var pos in match.Positions)
                     {
-                        var newTile = tileSpawner.CreateRandomTile(pos);
-                        board.SetTile(pos, newTile);
+                        var newRune = RuneSpawner.CreateRandomRune(pos);
+                        board.SetRune(pos, newRune);
                     }
                 }
 
@@ -100,11 +100,11 @@ namespace Match3
             }
         }
 
-        void OnTileSwap(Vector2Int from, Vector2Int to)
+        void OnRuneSwap(Vector2Int from, Vector2Int to)
         {
             if (isProcessing) return;
 
-            // kiểm tra 2 tile có liền kề không
+            // kiểm tra 2 Rune có liền kề không
             if (Mathf.Abs(from.x - to.x) + Mathf.Abs(from.y - to.y) != 1)
                 return;
 
@@ -194,8 +194,8 @@ namespace Match3
             {
                 foreach (var pos in emptyPositions)
                 {
-                    var tile = tileSpawner.CreateRandomTile(pos);
-                    board.SetTile(pos, tile);
+                    var Rune = RuneSpawner.CreateRandomRune(pos);
+                    board.SetRune(pos, Rune);
                 }
 
                 boardController.UpdateVisuals();
@@ -215,6 +215,49 @@ namespace Match3
                     yield return animationPlayer.PlayBatchAsync(batch).AsIEnumerator();
                 }
             }
+        }
+
+        void OnDrawGizmos()
+        {
+			// Dựa vào số hàng cột ở đây, và Runesize và spacing ở boardController để vẽ gizmos
+			if (boardController == null || boardController.RuneContainer == null)
+				return;
+
+			float RuneSize = boardController.RuneSize;
+			float spacing = boardController.spacing;
+			float step = RuneSize + spacing;
+
+			// Vẽ khung tổng thể của board
+			Vector3 boardSize = new Vector3(
+				Mathf.Max(0, boardWidth) * step,
+				Mathf.Max(0, boardHeight) * step,
+				0.01f
+			);
+			Vector3 boardCenterLocal = new Vector3(
+				(boardWidth - 1) * step * 0.5f,
+				(boardHeight - 1) * step * 0.5f,
+				0f
+			);
+			Vector3 boardCenterWorld = boardController.RuneContainer.TransformPoint(boardCenterLocal);
+
+			Color prev = Gizmos.color;
+			Gizmos.color = new Color(0.2f, 0.8f, 1f, 1f);
+			Gizmos.DrawWireCube(boardCenterWorld, boardSize);
+
+			// Vẽ từng ô
+			Gizmos.color = new Color(1f, 1f, 1f, 0.7f);
+			Vector3 cellSize = new Vector3(RuneSize, RuneSize, 0.005f);
+			for (int x = 0; x < boardWidth; x++)
+			{
+				for (int y = 0; y < boardHeight; y++)
+				{
+					Vector3 localPos = new Vector3(x * step, y * step, 0f);
+					Vector3 worldPos = boardController.RuneContainer.TransformPoint(localPos);
+					Gizmos.DrawWireCube(worldPos, cellSize);
+				}
+			}
+
+			Gizmos.color = prev;
         }
     }
 }

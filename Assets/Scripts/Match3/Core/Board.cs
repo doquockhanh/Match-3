@@ -7,26 +7,26 @@ namespace Match3.Core
     {
         public int Width { get; private set; }
         public int Height { get; private set; }
-        private Tile[,] grid;
+        private Rune[,] grid;
         
         public Board(int width, int height)
         {
             Width = width;
             Height = height;
-            grid = new Tile[width, height];
+            grid = new Rune[width, height];
         }
         
-        public Tile GetTile(Vector2Int position)
+        public Rune GetRune(Vector2Int position)
         {
             if (IsValidPosition(position))
                 return grid[position.x, position.y];
             return null;
         }
         
-        public void SetTile(Vector2Int position, Tile tile)
+        public void SetRune(Vector2Int position, Rune Rune)
         {
             if (IsValidPosition(position))
-                grid[position.x, position.y] = tile;
+                grid[position.x, position.y] = Rune;
         }
         
         public void Swap(Vector2Int a, Vector2Int b)
@@ -34,7 +34,7 @@ namespace Match3.Core
             if (!IsValidPosition(a) || !IsValidPosition(b))
                 return;
                 
-            Tile temp = grid[a.x, a.y];
+            Rune temp = grid[a.x, a.y];
             grid[a.x, a.y] = grid[b.x, b.y];
             grid[b.x, b.y] = temp;
         }
@@ -87,18 +87,18 @@ namespace Match3.Core
         
         private Match FindHorizontalMatchFromPosition(Vector2Int start)
         {
-            var tile = GetTile(start);
-            if (tile == null) return null;
+            var Rune = GetRune(start);
+            if (Rune == null) return null;
             
             var positions = new List<Vector2Int>();
-            int colorId = tile.ColorId;
+            int colorId = Rune.ColorId;
             
             // Tìm về bên trái
             for (int x = start.x; x >= 0; x--)
             {
                 var pos = new Vector2Int(x, start.y);
-                var currentTile = GetTile(pos);
-                if (currentTile != null && currentTile.ColorId == colorId)
+                var currentRune = GetRune(pos);
+                if (currentRune != null && currentRune.ColorId == colorId)
                 {
                     positions.Insert(0, pos);
                 }
@@ -112,8 +112,8 @@ namespace Match3.Core
             for (int x = start.x + 1; x < Width; x++)
             {
                 var pos = new Vector2Int(x, start.y);
-                var currentTile = GetTile(pos);
-                if (currentTile != null && currentTile.ColorId == colorId)
+                var currentRune = GetRune(pos);
+                if (currentRune != null && currentRune.ColorId == colorId)
                 {
                     positions.Add(pos);
                 }
@@ -133,18 +133,18 @@ namespace Match3.Core
         
         private Match FindVerticalMatchFromPosition(Vector2Int start)
         {
-            var tile = GetTile(start);
-            if (tile == null) return null;
+            var Rune = GetRune(start);
+            if (Rune == null) return null;
             
             var positions = new List<Vector2Int>();
-            int colorId = tile.ColorId;
+            int colorId = Rune.ColorId;
             
             // Tìm xuống dưới
             for (int y = start.y; y >= 0; y--)
             {
                 var pos = new Vector2Int(start.x, y);
-                var currentTile = GetTile(pos);
-                if (currentTile != null && currentTile.ColorId == colorId)
+                var currentRune = GetRune(pos);
+                if (currentRune != null && currentRune.ColorId == colorId)
                 {
                     positions.Insert(0, pos);
                 }
@@ -158,8 +158,8 @@ namespace Match3.Core
             for (int y = start.y + 1; y < Height; y++)
             {
                 var pos = new Vector2Int(start.x, y);
-                var currentTile = GetTile(pos);
-                if (currentTile != null && currentTile.ColorId == colorId)
+                var currentRune = GetRune(pos);
+                if (currentRune != null && currentRune.ColorId == colorId)
                 {
                     positions.Add(pos);
                 }
@@ -223,12 +223,12 @@ namespace Match3.Core
                 {
                     case MatchActionType.Remove:
                         foreach (var pos in action.TargetPositions)
-                            SetTile(pos, null);
+                            SetRune(pos, null);
                         break;
                         
                     case MatchActionType.CreateSpecial:
                         foreach (var pos in action.TargetPositions)
-                            SetTile(pos, action.NewTile?.Clone());
+                            SetRune(pos, action.NewRune?.Clone());
                         break;
                 }
             }
@@ -242,8 +242,8 @@ namespace Match3.Core
                 var row = "";
                 for (int x = 0; x < Width; x++)
                 {
-                    var tile = GetTile(new Vector2Int(x, y));
-                    row += tile != null ? $"{tile.ColorId:D2} " : ".. ";
+                    var Rune = GetRune(new Vector2Int(x, y));
+                    row += Rune != null ? $"{Rune.ColorId:D2} " : ".. ";
                 }
                 Debug.Log($"Row {y}: {row}");
             }

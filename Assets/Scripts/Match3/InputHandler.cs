@@ -7,15 +7,15 @@ namespace Match3
     {
         private Board board;
         private BoardController boardController;
-        private System.Action<Vector2Int, Vector2Int> onTileSwap;
+        private System.Action<Vector2Int, Vector2Int> onRuneSwap;
         
         private Vector2Int? selectedPosition = null;
         private bool isInputEnabled = true;
         
-        public void Initialize(Board board, System.Action<Vector2Int, Vector2Int> onTileSwap)
+        public void Initialize(Board board, System.Action<Vector2Int, Vector2Int> onRuneSwap)
         {
             this.board = board;
-            this.onTileSwap = onTileSwap;
+            this.onRuneSwap = onRuneSwap;
             boardController = FindFirstObjectByType<BoardController>();
         }
         
@@ -48,32 +48,32 @@ namespace Match3
                 
             if (selectedPosition == null)
             {
-                // Chọn tile đầu tiên
+                // Chọn Rune đầu tiên
                 selectedPosition = boardPos;
-                HighlightTile(boardPos, true);
+                HighlightRune(boardPos, true);
             }
             else
             {
-                // Chọn tile thứ hai
+                // Chọn Rune thứ hai
                 if (selectedPosition == boardPos)
                 {
                     // Bỏ chọn
-                    HighlightTile(boardPos, false);
+                    HighlightRune(boardPos, false);
                     selectedPosition = null;
                 }
                 else if (IsAdjacent(selectedPosition.Value, boardPos))
                 {
                     // Thực hiện swap
-                    onTileSwap?.Invoke(selectedPosition.Value, boardPos);
-                    HighlightTile(selectedPosition.Value, false);
+                    onRuneSwap?.Invoke(selectedPosition.Value, boardPos);
+                    HighlightRune(selectedPosition.Value, false);
                     selectedPosition = null;
                 }
                 else
                 {
-                    // Chọn tile mới
-                    HighlightTile(selectedPosition.Value, false);
+                    // Chọn Rune mới
+                    HighlightRune(selectedPosition.Value, false);
                     selectedPosition = boardPos;
-                    HighlightTile(boardPos, true);
+                    HighlightRune(boardPos, true);
                 }
             }
         }
@@ -85,17 +85,17 @@ namespace Match3
                    (diff.y == 0 && Mathf.Abs(diff.x) == 1);
         }
         
-        void HighlightTile(Vector2Int position, bool highlight)
+        void HighlightRune(Vector2Int position, bool highlight)
         {
-            // Lấy tile object trực tiếp từ BoardController để tránh phụ thuộc vào tên object
-            var tileObjects = boardController.GetTileObjects();
-            if (!tileObjects.ContainsKey(position)) return;
-            var tileObj = tileObjects[position];
-            if (tileObj == null) return;
+            // Lấy Rune object trực tiếp từ BoardController để tránh phụ thuộc vào tên object
+            var RuneObjects = boardController.GetRuneObjects();
+            if (!RuneObjects.ContainsKey(position)) return;
+            var RuneObj = RuneObjects[position];
+            if (RuneObj == null) return;
             
             // Dùng scale để highlight (an toàn với nhiều prefab khác nhau)
-            float baseScale = boardController != null ? boardController.tileSize : 1f;
-            tileObj.transform.localScale = highlight ? Vector3.one * baseScale * 1.1f : Vector3.one * baseScale;
+            float baseScale = boardController != null ? boardController.RuneSize : 1f;
+            RuneObj.transform.localScale = highlight ? Vector3.one * baseScale * 1.1f : Vector3.one * baseScale;
         }
         
         
