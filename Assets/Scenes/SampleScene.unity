@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 42355085}
   - component: {fileID: 42355084}
   - component: {fileID: 42355083}
+  - component: {fileID: 42355088}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -163,6 +164,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2c3eb8131ed22346af5f802269f6ebf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  boardController: {fileID: 1034353265}
 --- !u!114 &42355085
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -190,10 +192,15 @@ MonoBehaviour:
   boardWidth: 8
   boardHeight: 8
   colorCount: 6
+  matchDelay: 1
+  gravityDelay: 0
+  enableDebugDelays: 1
   boardController: {fileID: 1034353265}
   tileSpawner: {fileID: 42355085}
   gravityHandler: {fileID: 42355084}
   inputHandler: {fileID: 42355083}
+  animationController: {fileID: 42355088}
+  visualEffects: {fileID: 0}
 --- !u!4 &42355087
 Transform:
   m_ObjectHideFlags: 0
@@ -209,6 +216,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &42355088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42355082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21126d3426640d84e92dc4e4c3c64f45, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &143327096
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,7 +240,6 @@ GameObject:
   - component: {fileID: 143327099}
   - component: {fileID: 143327098}
   - component: {fileID: 143327097}
-  - component: {fileID: 143327101}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -314,21 +332,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &143327101
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 143327096}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 98fedc4729233ba4bada1762325108f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  resetButton: {fileID: 495279943}
-  printBoardButton: {fileID: 1139607194}
-  statusText: {fileID: 880694148}
 --- !u!1 &495279941
 GameObject:
   m_ObjectHideFlags: 0

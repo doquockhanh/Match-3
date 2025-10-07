@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using Match3.Core;
 
 namespace Match3
@@ -16,6 +15,11 @@ namespace Match3
         private Board board;
         private Dictionary<Vector2Int, GameObject> tileObjects;
         private Dictionary<int, Color> colorMap;
+        
+        public Dictionary<Vector2Int, GameObject> GetTileObjects()
+        {
+            return tileObjects;
+        }
         
         public void Initialize(Board board)
         {
@@ -66,9 +70,9 @@ namespace Match3
             var tileObj = Instantiate(tilePrefab, tileContainer);
             tileObj.name = $"Tile_{position.x}_{position.y}";
             
-            // Đặt vị trí
-            var worldPos = GetWorldPosition(position);
-            tileObj.transform.position = worldPos;
+            // Đặt vị trí - sử dụng local position trong tileContainer
+            var localPos = GetLocalPosition(position);
+            tileObj.transform.localPosition = localPos;
             
             // Lưu reference
             tileObjects[position] = tileObj;
@@ -79,15 +83,20 @@ namespace Match3
             UpdateTileVisual(position);
         }
         
-        Vector3 GetWorldPosition(Vector2Int boardPos)
+        public Vector3 GetLocalPosition(Vector2Int boardPos)
         {
             float tileSpacing = tileSize + spacing;
             float x = boardPos.x * tileSpacing;
             float y = boardPos.y * tileSpacing;
             
-            // Nếu tileContainer có offset, cộng thêm
-            Vector3 containerPos = tileContainer.position;
-            return new Vector3(x + containerPos.x, y + containerPos.y, containerPos.z);
+            return new Vector3(x, y, 0);
+        }
+        
+        public Vector3 GetWorldPosition(Vector2Int boardPos)
+        {
+            // Sử dụng local position và chuyển sang world position
+            Vector3 localPos = GetLocalPosition(boardPos);
+            return tileContainer.TransformPoint(localPos);
         }
         
         public void UpdateVisuals()
@@ -110,38 +119,49 @@ namespace Match3
             var tileObj = tileObjects[position];
             var tile = board.GetTile(position);
             
+            // Cập nhật position của tile
+            tileObj.transform.localPosition = GetLocalPosition(position);
+            
             if (tile == null)
             {
-                // Nếu tile null, hiển thị tile mặc định (màu xám)
-                tileObj.SetActive(true);
-                var spriteRenderer = tileObj.GetComponent<SpriteRenderer>();
-                if (spriteRenderer != null)
-                {
-                    spriteRenderer.color = Color.gray;
-                }
-                tileObj.transform.localScale = Vector3.one * tileSize;
+                // Nếu tile null, ẩn tile
+                tileObj.SetActive(false);
                 return;
             }
             
             tileObj.SetActive(true);
             
             // Cập nhật màu sắc cho 2D
-            var spriteRenderer2 = tileObj.GetComponent<SpriteRenderer>();
-            if (spriteRenderer2 != null)
+            var spriteRenderer = tileObj.GetComponent<SpriteRenderer>();
+            if (spriteRenderer != null)
             {
                 if (colorMap.ContainsKey(tile.ColorId))
                 {
-                    spriteRenderer2.color = colorMap[tile.ColorId];
+                    spriteRenderer.color = colorMap[tile.ColorId];
                 }
                 else
                 {
                     // Fallback color
-                    spriteRenderer2.color = GetFallbackColor(tile.ColorId);
+                    spriteRenderer.color = GetFallbackColor(tile.ColorId);
                 }
             }
             
-            // Cập nhật kích thước
-            tileObj.transform.localScale = Vector3.one * tileSize;
+            // Cập nhật kích thước và hiệu ứng cho special tiles
+            switch (tile.Type)
+            {
+                case TileType.Striped:
+                    tileObj.transform.localScale = Vector3.one * tileSize * 1.2f;
+                    break;
+                case TileType.Rainbow:
+                    tileObj.transform.localScale = Vector3.one * tileSize * 1.5f;
+                    break;
+                case TileType.Bomb:
+                    tileObj.transform.localScale = Vector3.one * tileSize * 1.3f;
+                    break;
+                default:
+                    tileObj.transform.localScale = Vector3.one * tileSize;
+                    break;
+            }
         }
         
         Color GetFallbackColor(int colorId)
@@ -156,16 +176,18 @@ namespace Match3
         
         public Vector2Int GetBoardPosition(Vector3 worldPosition)
         {
+            // Chuyển từ world position sang local position trong tileContainer
+            Vector3 localPos = tileContainer.InverseTransformPoint(worldPosition);
+            
             // Tính toán ngược lại từ GetWorldPosition
             float tileSpacing = tileSize + spacing;
-            Vector3 containerPos = tileContainer.position;
             
-            // Trừ đi offset của container
-            float relativeX = worldPosition.x - containerPos.x;
-            float relativeY = worldPosition.y - containerPos.y;
+            int x = Mathf.RoundToInt(localPos.x / tileSpacing);
+            int y = Mathf.RoundToInt(localPos.y / tileSpacing);
             
-            int x = Mathf.RoundToInt(relativeX / tileSpacing);
-            int y = Mathf.RoundToInt(relativeY / tileSpacing);
+            // Đảm bảo trong phạm vi board
+            x = Mathf.Clamp(x, 0, board.Width - 1);
+            y = Mathf.Clamp(y, 0, board.Height - 1);
             
             return new Vector2Int(x, y);
         }

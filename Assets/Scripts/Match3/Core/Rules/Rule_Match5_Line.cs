@@ -10,11 +10,9 @@ namespace Match3.Core.Rules
         {
             if (match.Positions.Count >= 5 && IsLinePattern(match.Positions))
             {
-                var centerPos = GetCenterPosition(match.Positions);
-                var rainbowTile = new Tile(0, match.ColorId, TileType.Rainbow);
-                
-                return new MatchAction(MatchActionType.CreateSpecial, 
-                    new List<Vector2Int> { centerPos }, rainbowTile);
+                // Chỉ trả về action remove tiles gốc
+                // Special tile sẽ được tạo trong GameManager
+                return new MatchAction(MatchActionType.Remove, match.Positions);
             }
             
             return null;

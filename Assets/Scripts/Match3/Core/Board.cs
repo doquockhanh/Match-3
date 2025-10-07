@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Match3.Core
@@ -45,19 +44,35 @@ namespace Match3.Core
             var matches = new List<Match>();
             var processed = new HashSet<Vector2Int>();
             
-            for (int x = 0; x < Width; x++)
+            // Tìm horizontal matches
+            for (int y = 0; y < Height; y++)
             {
-                for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width - 2; x++)
                 {
                     var pos = new Vector2Int(x, y);
                     if (processed.Contains(pos))
                         continue;
                         
-                    var tile = GetTile(pos);
-                    if (tile == null)
+                    var match = FindHorizontalMatchFromPosition(pos);
+                    if (match != null && match.Positions.Count >= 3)
+                    {
+                        matches.Add(match);
+                        foreach (var matchPos in match.Positions)
+                            processed.Add(matchPos);
+                    }
+                }
+            }
+            
+            // Tìm vertical matches
+            for (int x = 0; x < Width; x++)
+            {
+                for (int y = 0; y < Height - 2; y++)
+                {
+                    var pos = new Vector2Int(x, y);
+                    if (processed.Contains(pos))
                         continue;
                         
-                    var match = FindMatchFromPosition(pos, tile.ColorId);
+                    var match = FindVerticalMatchFromPosition(pos);
                     if (match != null && match.Positions.Count >= 3)
                     {
                         matches.Add(match);
@@ -70,37 +85,93 @@ namespace Match3.Core
             return matches;
         }
         
-        private Match FindMatchFromPosition(Vector2Int start, int colorId)
+        private Match FindHorizontalMatchFromPosition(Vector2Int start)
         {
+            var tile = GetTile(start);
+            if (tile == null) return null;
+            
             var positions = new List<Vector2Int>();
-            var visited = new HashSet<Vector2Int>();
-            var queue = new Queue<Vector2Int>();
+            int colorId = tile.ColorId;
             
-            queue.Enqueue(start);
-            visited.Add(start);
-            
-            while (queue.Count > 0)
+            // Tìm về bên trái
+            for (int x = start.x; x >= 0; x--)
             {
-                var current = queue.Dequeue();
-                positions.Add(current);
-                
-                var neighbors = GetNeighbors(current);
-                foreach (var neighbor in neighbors)
+                var pos = new Vector2Int(x, start.y);
+                var currentTile = GetTile(pos);
+                if (currentTile != null && currentTile.ColorId == colorId)
                 {
-                    if (!visited.Contains(neighbor) && 
-                        IsValidPosition(neighbor) && 
-                        GetTile(neighbor)?.ColorId == colorId)
-                    {
-                        visited.Add(neighbor);
-                        queue.Enqueue(neighbor);
-                    }
+                    positions.Insert(0, pos);
+                }
+                else
+                {
+                    break;
+                }
+            }
+            
+            // Tìm về bên phải (bỏ qua vị trí start vì đã thêm rồi)
+            for (int x = start.x + 1; x < Width; x++)
+            {
+                var pos = new Vector2Int(x, start.y);
+                var currentTile = GetTile(pos);
+                if (currentTile != null && currentTile.ColorId == colorId)
+                {
+                    positions.Add(pos);
+                }
+                else
+                {
+                    break;
                 }
             }
             
             if (positions.Count >= 3)
             {
-                var pattern = DeterminePattern(positions);
-                return new Match(positions, colorId, pattern);
+                return new Match(positions, colorId, DeterminePattern(positions));
+            }
+            
+            return null;
+        }
+        
+        private Match FindVerticalMatchFromPosition(Vector2Int start)
+        {
+            var tile = GetTile(start);
+            if (tile == null) return null;
+            
+            var positions = new List<Vector2Int>();
+            int colorId = tile.ColorId;
+            
+            // Tìm xuống dưới
+            for (int y = start.y; y >= 0; y--)
+            {
+                var pos = new Vector2Int(start.x, y);
+                var currentTile = GetTile(pos);
+                if (currentTile != null && currentTile.ColorId == colorId)
+                {
+                    positions.Insert(0, pos);
+                }
+                else
+                {
+                    break;
+                }
+            }
+            
+            // Tìm lên trên (bỏ qua vị trí start vì đã thêm rồi)
+            for (int y = start.y + 1; y < Height; y++)
+            {
+                var pos = new Vector2Int(start.x, y);
+                var currentTile = GetTile(pos);
+                if (currentTile != null && currentTile.ColorId == colorId)
+                {
+                    positions.Add(pos);
+                }
+                else
+                {
+                    break;
+                }
+            }
+            
+            if (positions.Count >= 3)
+            {
+                return new Match(positions, colorId, DeterminePattern(positions));
             }
             
             return null;
@@ -119,13 +190,28 @@ namespace Match3.Core
         
         private MatchPattern DeterminePattern(List<Vector2Int> positions)
         {
-            if (positions.Count == 3)
-                return MatchPattern.Line;
-            if (positions.Count == 4)
-                return MatchPattern.Line;
-            if (positions.Count >= 5)
-                return MatchPattern.Line;
-                
+            if (positions.Count < 3) return MatchPattern.Line;
+            
+            // Kiểm tra xem có phải đường thẳng không
+            bool isHorizontal = true;
+            bool isVertical = true;
+            
+            int firstX = positions[0].x;
+            int firstY = positions[0].y;
+            
+            foreach (var pos in positions)
+            {
+                if (pos.x != firstX) isVertical = false;
+                if (pos.y != firstY) isHorizontal = false;
+            }
+            
+            if (isHorizontal || isVertical)
+            {
+                if (positions.Count == 3) return MatchPattern.Line;
+                if (positions.Count == 4) return MatchPattern.Line;
+                if (positions.Count >= 5) return MatchPattern.Line;
+            }
+            
             return MatchPattern.Line;
         }
         

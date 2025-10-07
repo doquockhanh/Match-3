@@ -38,10 +38,22 @@ namespace Match3
         {
             if (boardController == null) return;
             
-            Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            mousePos.z = 0;
+            // Sử dụng raycast với BoxCollider thay vì tính toán position
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            RaycastHit2D hit = Physics2D.Raycast(ray.origin, ray.direction);
             
-            Vector2Int boardPos = boardController.GetBoardPosition(mousePos);
+            if (hit.collider == null) return;
+            
+            // Lấy position từ tile object name
+            string tileName = hit.collider.gameObject.name;
+            if (!tileName.StartsWith("Tile_")) return;
+            
+            string[] parts = tileName.Split('_');
+            if (parts.Length != 3) return;
+            
+            int x = int.Parse(parts[1]);
+            int y = int.Parse(parts[2]);
+            Vector2Int boardPos = new Vector2Int(x, y);
             
             if (!boardController.IsValidBoardPosition(boardPos))
                 return;
