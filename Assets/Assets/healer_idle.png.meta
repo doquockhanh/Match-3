@@ -128,12 +128,12 @@ TextureImporter:
       name: healer_idle_0
       rect:
         serializedVersion: 2
-        x: 10
-        y: 191
-        width: 46
-        height: 73
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 11
+        y: 192
+        width: 44
+        height: 71
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -150,12 +150,12 @@ TextureImporter:
       name: healer_idle_1
       rect:
         serializedVersion: 2
-        x: 106
-        y: 191
-        width: 46
-        height: 73
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 107
+        y: 192
+        width: 44
+        height: 71
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -172,12 +172,12 @@ TextureImporter:
       name: healer_idle_2
       rect:
         serializedVersion: 2
-        x: 10
-        y: 95
-        width: 46
-        height: 72
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 11
+        y: 96
+        width: 44
+        height: 70
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -194,12 +194,12 @@ TextureImporter:
       name: healer_idle_3
       rect:
         serializedVersion: 2
-        x: 106
-        y: 95
-        width: 46
-        height: 72
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 107
+        y: 96
+        width: 44
+        height: 70
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -216,12 +216,12 @@ TextureImporter:
       name: healer_idle_4
       rect:
         serializedVersion: 2
-        x: 10
+        x: 11
         y: 0
-        width: 46
-        height: 71
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 44
+        height: 70
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -238,7 +238,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 93a7362032be8794eb323fbaf4ccd741
     internalID: 0
     vertices: []
     indices: 

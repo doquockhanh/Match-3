@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Match3.Core.Rules
+namespace Match3.Core
 {
     public class Rule_Match4_Line : IMatchRule
     {

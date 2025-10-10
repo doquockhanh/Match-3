@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using Match3.Core;
-using Match3.Core.Rules;
 
 namespace Match3
 {
@@ -18,6 +18,11 @@ namespace Match3
         public float gravityDelay = 0.5f;
         public bool enableDebugDelays = true;
 
+        [Header("Move Limit Settings")]
+        public bool limitMoveBoard = false;
+        public int initMoveCount = 10;
+        public UnityEvent<int> OnMoveCountChanged;
+
         [Header("References")]
         public BoardController boardController;
         public RuneSpawner RuneSpawner;
@@ -30,8 +35,10 @@ namespace Match3
         private MatchResolver matchResolver;
         private bool isProcessing = false;
         private AnimationPlayerDOTween animationPlayer;
+        private int currentMoveCount;
 
         public Board Board => board;
+        public int CurrentMoveCount => currentMoveCount;
 
         void Start()
         {
@@ -60,6 +67,9 @@ namespace Match3
                 animationConfig = ScriptableObject.CreateInstance<Match3AnimationConfig>();
             }
             animationPlayer = new AnimationPlayerDOTween(boardController, animationConfig);
+
+            currentMoveCount = initMoveCount;
+            OnMoveCountChanged?.Invoke(currentMoveCount);
         }
 
         void FillInitialBoard()
@@ -106,6 +116,9 @@ namespace Match3
         {
             if (isProcessing) return;
 
+            if (limitMoveBoard && currentMoveCount <= 0)
+                return;
+
             // kiểm tra 2 Rune có liền kề không
             if (Mathf.Abs(from.x - to.x) + Mathf.Abs(from.y - to.y) != 1)
                 return;
@@ -129,6 +142,11 @@ namespace Match3
 
             if (matches.Count > 0)
             {
+                if (limitMoveBoard)
+                {
+                    currentMoveCount--;
+                    OnMoveCountChanged?.Invoke(currentMoveCount);
+                }
                 yield return StartCoroutine(ProcessMatchChains(matches));
             }
             else
@@ -260,6 +278,18 @@ namespace Match3
 			}
 
 			Gizmos.color = prev;
+        }
+
+        public void SetMove(int moveCount)
+        {
+            currentMoveCount = moveCount;
+            OnMoveCountChanged?.Invoke(currentMoveCount);
+        }
+
+        public void AddMove(int moveCount)
+        {
+            currentMoveCount += moveCount;
+            OnMoveCountChanged?.Invoke(currentMoveCount);
         }
     }
 }

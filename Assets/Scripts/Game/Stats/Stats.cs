@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class Stats : MonoBehaviour
 {
-    public string Name { get; set; }
-    public int Hp { get; private set; }
-    public int Attack { get; set; }
-    public int Shield { get; private set; }
+    public string Name;
+    public int Hp;
+    public int Attack;
+    public int Shield;
 
     public Stats(string name, int hp, int attack, int shield = 0)
     {

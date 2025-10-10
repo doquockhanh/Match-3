@@ -134,6 +134,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: StatsBoard_1
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 19
+        width: 98
+        height: 142
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 20, y: 16, z: 20, w: 20}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31ce155dd2df14c478f4745ce5fcc76d
+      internalID: -1384120369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -149,6 +171,7 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       StatsBoard_0: -2286351876920293953
+      StatsBoard_1: -1384120369
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

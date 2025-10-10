@@ -38,7 +38,6 @@ namespace Match3
         {
             if (boardController == null) return;
             
-            // Tính toán vị trí trên board từ vị trí chuột (không phụ thuộc tên object hay collider)
             Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
             mouseWorld.z = 0f;
             Vector2Int boardPos = boardController.GetBoardPosition(mouseWorld);

@@ -2,11 +2,11 @@ using UnityEngine;
 
 public class PlayerStats : Stats
 {
-    public int Mana { get; private set; }
-    public float CritChance { get; set; } = 0f;   // 0..1
-    public float CritDamage { get; set; } = 1f;   // 1 = 100%
-    public float DamageAmp { get; set; } = 0f;    // 0.2 = +20%
-    public float HealShieldBonus { get; set; } = 0f; // 0.2 = +20%
+    public int Mana;
+    public float CritChance;   // 0..1
+    public float CritDamage;   // 1 = 100%
+    public float DamageAmp;    // 0.2 = +20%
+    public float HealShieldBonus; // 0.2 = +20%
 
     public PlayerStats(string name, int hp, int attack, int mana = 0, int shield = 0)
         : base(name, hp, attack, shield)

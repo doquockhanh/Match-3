@@ -197,18 +197,12 @@ namespace Match3
         
         public Vector2Int GetBoardPosition(Vector3 worldPosition)
         {
-            // Chuyển từ world position sang local position trong RuneContainer
             Vector3 localPos = RuneContainer.InverseTransformPoint(worldPosition);
             
-            // Tính toán ngược lại từ GetWorldPosition
             float RuneSpacing = RuneSize + spacing;
             
             int x = Mathf.RoundToInt(localPos.x / RuneSpacing);
             int y = Mathf.RoundToInt(localPos.y / RuneSpacing);
-            
-            // Đảm bảo trong phạm vi board
-            x = Mathf.Clamp(x, 0, board.Width - 1);
-            y = Mathf.Clamp(y, 0, board.Height - 1);
             
             return new Vector2Int(x, y);
         }

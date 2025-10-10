@@ -134,12 +134,12 @@ TextureImporter:
       name: healer_attack_0
       rect:
         serializedVersion: 2
-        x: 37
-        y: 256
-        width: 46
-        height: 73
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 38
+        y: 257
+        width: 44
+        height: 71
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -156,12 +156,12 @@ TextureImporter:
       name: healer_attack_1
       rect:
         serializedVersion: 2
-        x: 165
-        y: 256
-        width: 46
-        height: 75
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 166
+        y: 257
+        width: 44
+        height: 73
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -178,12 +178,12 @@ TextureImporter:
       name: healer_attack_2
       rect:
         serializedVersion: 2
-        x: 8
-        y: 128
-        width: 72
-        height: 62
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 9
+        y: 129
+        width: 70
+        height: 60
+      alignment: 9
+      pivot: {x: 0.7285714, y: -0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -200,12 +200,12 @@ TextureImporter:
       name: healer_attack_4
       rect:
         serializedVersion: 2
-        x: 135
-        y: 128
-        width: 76
-        height: 75
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 136
+        y: 129
+        width: 74
+        height: 73
+      alignment: 9
+      pivot: {x: 0.7027027, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -222,12 +222,12 @@ TextureImporter:
       name: healer_attack_5
       rect:
         serializedVersion: 2
-        x: 37
-        y: 0
-        width: 46
-        height: 74
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 38
+        y: 1
+        width: 44
+        height: 72
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

@@ -1,4 +1,4 @@
-namespace Match3.Core.Rules
+namespace Match3.Core
 {
     public class Rule_Match3 : IMatchRule
     {

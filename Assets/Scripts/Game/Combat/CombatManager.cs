@@ -1,8 +1,7 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Match3.Core;
 using Match3;
+using UnityEngine.UI;
 
 public class CombatManager : MonoBehaviour
 {
@@ -13,7 +12,8 @@ public class CombatManager : MonoBehaviour
 
     [Header("References")]
     public GameManager gameManager;
-    public PlayerStats playerStats;
+    public CombatUnit player;
+    public Button playerActionButton;
 
     [Header("Round Data")]
     public List<RoundData> roundDataList = new List<RoundData>();
@@ -22,12 +22,8 @@ public class CombatManager : MonoBehaviour
     public Transform[] enemySpawnPoints;
     public List<EnemyPrefabEntry> enemyPrefabs = new List<EnemyPrefabEntry>();
 
-    private List<EnemyStats> currentEnemies = new List<EnemyStats>();
+    private List<CombatUnit> currentEnemies = new List<CombatUnit>();
     private List<GameObject> currentEnemyObjects = new List<GameObject>();
-    private bool isPlayerTurn = true;
-    private int currentMoveCount = 0;
-    private bool isCombatActive = false;
-    private List<Match> pendingMatches = new List<Match>();
 
     public enum CombatState
     {
@@ -39,43 +35,65 @@ public class CombatManager : MonoBehaviour
 
     void Start()
     {
-        if (roundDataList == null || roundDataList.Count < 0) {
+        if (roundDataList == null || roundDataList.Count < 0)
+        {
             Debug.LogError("Round data list is not set");
             return;
         }
 
-        roundDataList[0].enemies.ForEach(enemy => {
-            var enemyObject = Instantiate(enemyPrefabs.Find(prefab => prefab.key == enemy.prefabKey).prefab, enemySpawnPoints[0]);
-            currentEnemies.Add(enemyObject.GetComponent<EnemyStats>());
+        for (int i = 0; i < roundDataList[0].enemies.Count; i++)
+        {
+            var enemy = roundDataList[0].enemies[i];
+            var enemyObject = Instantiate(enemyPrefabs.Find(prefab => prefab.key == enemy.prefabKey).prefab, enemySpawnPoints[i]);
+            CombatUnit combatUnit = enemyObject.GetComponent<CombatUnit>();
+            combatUnit.stats.Hp = enemy.hp;
+            combatUnit.stats.Attack = enemy.attack;
+            combatUnit.stats.Shield = enemy.shield;
+            currentEnemies.Add(combatUnit);
             currentEnemyObjects.Add(enemyObject);
-        });
+        };
+
+        playerActionButton.onClick.AddListener(PlayerAction);
+        playerActionButton.gameObject.SetActive(false);
+        MatchAction();
     }
 
-    private void EnemyAction() {
-        foreach (var enemy in currentEnemies) {
-            enemy.AttackTarget(playerStats);
+    private async void EnemyAction()
+    {
+        foreach (var enemy in currentEnemies)
+        {
+            await enemy.Attack(player);
         }
         NextTurn();
     }
 
-    private void PlayerAction() {
-        EnemyStats randomEnemy = currentEnemies[Random.Range(0, currentEnemies.Count)];
-        playerStats.AttackTarget(randomEnemy);
+    private async void PlayerAction()
+    {
+        playerActionButton.gameObject.SetActive(true);
+        CombatUnit randomEnemy = currentEnemies[Random.Range(0, currentEnemies.Count)];
+        await player.Attack(randomEnemy);
         NextTurn();
     }
 
-    private void MatchAction() {
-        
+    private void MatchAction()
+    {
+        gameManager.SetMove(playerMoveCount);
+        playerActionButton.gameObject.SetActive(true);
     }
 
-    public void NextTurn() {
-        if (currentState == CombatState.PlayerTurn) {
+    public void NextTurn()
+    {
+        if (currentState == CombatState.PlayerTurn)
+        {
             currentState = CombatState.EnemyTurn;
-        } else {
+        }
+        else
+        {
             currentState = CombatState.PlayerTurn;
         }
 
-        switch (currentState) {
+        switch (currentState)
+        {
             case CombatState.PlayerTurn:
                 MatchAction();
                 break;
