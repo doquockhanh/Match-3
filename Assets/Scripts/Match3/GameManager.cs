@@ -31,6 +31,8 @@ namespace Match3
         private bool isProcessing = false;
         private AnimationPlayerDOTween animationPlayer;
 
+        public Board Board => board;
+
         void Start()
         {
             InitializeGame();

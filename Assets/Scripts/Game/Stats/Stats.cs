@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Stats
+public class Stats : MonoBehaviour
 {
     public string Name { get; set; }
     public int Hp { get; private set; }
