@@ -12,12 +12,12 @@ namespace Match3
         public Transform RuneContainer;
         // Legacy single prefab is replaced by per-type prefabs
         [Header("Rune Prefabs by Type (ColorId → Type)")]
-        public GameObject attackRunePrefab; // ColorId 0
-        public GameObject critRunePrefab;   // ColorId 1
-        public GameObject healRunePrefab;   // ColorId 2
-        public GameObject sealRunePrefab;   // ColorId 3
-        public GameObject manaRunePrefab;   // ColorId 4
-        public GameObject expRunePrefab;    // ColorId 5
+        public GameObject attackRunePrefab; // ColorId 0 - Attack
+        public GameObject critRunePrefab;   // ColorId 1 - Crit
+        public GameObject healRunePrefab;   // ColorId 2 - Heal
+        public GameObject defenceRunePrefab;   // ColorId 3 - Defence
+        public GameObject manaRunePrefab;   // ColorId 4 - Mana
+        public GameObject expRunePrefab;    // ColorId 5 - Exp
         public float RuneSize = 1f;
         public float spacing = 0.1f;
         
@@ -25,6 +25,7 @@ namespace Match3
         private Dictionary<Vector2Int, GameObject> RuneObjects;
         // Track which visual key is currently instantiated at a position to allow swapping prefabs when type changes
         private Dictionary<Vector2Int, string> currentVisualKeyByPos;
+        public Board Board => board;
         
         public Dictionary<Vector2Int, GameObject> GetRuneObjects()
         {
@@ -167,16 +168,22 @@ namespace Match3
         string GetVisualKey(Rune Rune)
         {
             if (Rune == null) return "none";
-            // Map ColorId to a semantic key
-            switch (Rune.ColorId)
+            // Mapping trực tiếp từ ColorId sang RuneType
+            RuneType runeType = (RuneType)Rune.ColorId;
+            return GetVisualKeyFromRuneType(runeType);
+        }
+        
+        string GetVisualKeyFromRuneType(RuneType runeType)
+        {
+            switch (runeType)
             {
-                case 0: return "attack";
-                case 1: return "crit";
-                case 2: return "heal";
-                case 3: return "seal";
-                case 4: return "mana";
-                case 5: return "exp";
-                default: return "attack"; // fallback
+                case RuneType.Attack: return "attack";
+                case RuneType.Crit: return "crit";
+                case RuneType.Heal: return "heal";
+                case RuneType.Defence: return "defence";
+                case RuneType.Mana: return "mana";
+                case RuneType.Exp: return "exp";
+                default: return "attack";
             }
         }
 
@@ -188,7 +195,7 @@ namespace Match3
                 case "attack": return attackRunePrefab;
                 case "crit":   return critRunePrefab;
                 case "heal":   return healRunePrefab;
-                case "seal":   return sealRunePrefab;
+                case "defence":   return defenceRunePrefab;
                 case "mana":   return manaRunePrefab;
                 case "exp":    return expRunePrefab;
                 default: return attackRunePrefab;

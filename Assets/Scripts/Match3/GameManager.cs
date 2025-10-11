@@ -30,11 +30,13 @@ namespace Match3
         public InputHandler inputHandler;
         [Header("Animation")]
         public Match3AnimationConfig animationConfig;
+        public Match3.UI.MatchAnimationController matchAnimationController;
 
         private Board board;
         private MatchResolver matchResolver;
         private bool isProcessing = false;
         private AnimationPlayerDOTween animationPlayer;
+        private List<MatchData> matchedData = new List<MatchData>();
         private int currentMoveCount;
 
         public Board Board => board;
@@ -184,6 +186,30 @@ namespace Match3
         {
             Debug.Log($"Processing {matches.Count} matches...");
 
+            // Lưu thông tin match vào danh sách
+            List<MatchData> currentMatches = new List<MatchData>();
+            foreach (var match in matches)
+            {
+                if (match.Positions.Count > 0)
+                {
+                    var firstRune = board.GetRune(match.Positions[0]);
+                    if (firstRune != null)
+                    {
+                        // Mapping trực tiếp từ ColorId sang RuneType
+                        RuneType runeType = (RuneType)firstRune.ColorId;
+                        var matchData = new MatchData(match.Positions.Count, runeType);
+                        matchedData.Add(matchData);
+                        currentMatches.Add(matchData);
+                    }
+                }
+            }
+            
+            // Trigger animation nếu có matchAnimationController
+            if (matchAnimationController != null && currentMatches.Count > 0)
+            {
+                matchAnimationController.AnimateMatchesToPanel(currentMatches);
+            }
+
             // Resolve theo rule
             var actions = matchResolver.Resolve(matches);
             board.ApplyActions(actions);
@@ -290,6 +316,18 @@ namespace Match3
         {
             currentMoveCount += moveCount;
             OnMoveCountChanged?.Invoke(currentMoveCount);
+        }
+
+        public List<MatchData> GetMatched()
+        {
+            return new List<MatchData>(matchedData);
+        }
+
+        public List<MatchData> GetMatchedAndClear()
+        {
+            var result = new List<MatchData>(matchedData);
+            matchedData.Clear();
+            return result;
         }
     }
 }

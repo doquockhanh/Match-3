@@ -204,6 +204,7 @@ MonoBehaviour:
   gravityHandler: {fileID: 42355084}
   inputHandler: {fileID: 42355083}
   animationConfig: {fileID: 11400000, guid: 00a7719319508c448b6ab53f903fa084, type: 2}
+  matchAnimationController: {fileID: 1341585381}
 --- !u!4 &42355087
 Transform:
   m_ObjectHideFlags: 0
@@ -272,6 +273,7 @@ MonoBehaviour:
   gameManager: {fileID: 42355086}
   player: {fileID: 1813176476}
   playerActionButton: {fileID: 1520619368}
+  matchInfoPanel: {fileID: 333681965}
   roundDataList:
   - roundNumber: 0
     enemies:
@@ -740,6 +742,7 @@ Transform:
   - {fileID: 75502430}
   - {fileID: 42355087}
   - {fileID: 493821536}
+  - {fileID: 1341585380}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &211991619
@@ -813,6 +816,7 @@ RectTransform:
   - {fileID: 1353764740}
   - {fileID: 86125874}
   - {fileID: 1483936035}
+  - {fileID: 333681964}
   m_Father: {fileID: 1136476997}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -879,6 +883,140 @@ MonoBehaviour:
   damageAmp: {fileID: 1574785471}
   healShieldBonus: {fileID: 79124786}
   player: {fileID: 1813176476}
+--- !u!1 &282164741
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 282164742}
+  - component: {fileID: 282164744}
+  - component: {fileID: 282164743}
+  m_Layer: 0
+  m_Name: Container
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &282164742
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282164741}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 333681964}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -50}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!114 &282164743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282164741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_HorizontalFit: 2
+  m_VerticalFit: 2
+--- !u!114 &282164744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 282164741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 0
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 1
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
+--- !u!1 &333681963
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 333681964}
+  - component: {fileID: 333681965}
+  m_Layer: 0
+  m_Name: Matched
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &333681964
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333681963}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 282164742}
+  m_Father: {fileID: 218846261}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &333681965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 333681963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fba97ede8e286e4db3fa122cb0d3e2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panelContainer: {fileID: 282164742}
+  matchInfoPrefab: {fileID: 4425894128328756, guid: ebefbf384b6808e448b5d1901c914b5c, type: 3}
+  attackIcon: {fileID: -113938230342917849, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  critIcon: {fileID: -7289178230066185966, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  healIcon: {fileID: 7713819393718715255, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  defenceIcon: {fileID: -3718020969999653077, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  manaIcon: {fileID: 7399533318584292489, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  expIcon: {fileID: 5090018107685305776, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
 --- !u!1 &370696417
 GameObject:
   m_ObjectHideFlags: 0
@@ -2445,7 +2583,7 @@ MonoBehaviour:
   attackRunePrefab: {fileID: 1985845362951027192, guid: 20029467947db0e428a099fbb2681971, type: 3}
   critRunePrefab: {fileID: 118841609103622908, guid: 0a1142adc2832f64e86b35fecc7d2374, type: 3}
   healRunePrefab: {fileID: 827882925843042666, guid: 59967a5667dd1ff4aa33a99492caaeca, type: 3}
-  sealRunePrefab: {fileID: 2112384102337784956, guid: 9328b8b35ebd1ee4aa898ef933d85af5, type: 3}
+  defenceRunePrefab: {fileID: 2112384102337784956, guid: 9328b8b35ebd1ee4aa898ef933d85af5, type: 3}
   manaRunePrefab: {fileID: 2923689311654757588, guid: a7b83f6d74412404ea5075d7d37cf61d, type: 3}
   expRunePrefab: {fileID: 8025595893116418289, guid: ef019ac598489a34c83ed6ad1c93f622, type: 3}
   RuneSize: 0.8
@@ -2940,6 +3078,61 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1325589379}
   m_CullTransparentMesh: 1
+--- !u!1 &1341585379
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1341585380}
+  - component: {fileID: 1341585381}
+  m_Layer: 0
+  m_Name: MatchAnimationController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1341585380
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341585379}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 211241467}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1341585381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341585379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c12073c2daab4d40b21e6556e4345f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animationDuration: 1
+  animationEase: 9
+  iconScale: 0.5
+  boardController: {fileID: 1034353265}
+  matchInfoPanel: {fileID: 333681965}
+  attackIcon: {fileID: -113938230342917849, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  critIcon: {fileID: 0}
+  healIcon: {fileID: 7713819393718715255, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  defenceIcon: {fileID: -3718020969999653077, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  manaIcon: {fileID: 7399533318584292489, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
+  expIcon: {fileID: 5090018107685305776, guid: fb903f80ec3fcfe45a07b76c0c7e8f4d, type: 3}
 --- !u!1 &1353764739
 GameObject:
   m_ObjectHideFlags: 0
@@ -3972,7 +4165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Name: 
   Hp: 200
-  Attack: 50
+  Attack: 10
   Shield: 0
   Mana: 0
   CritChance: 0

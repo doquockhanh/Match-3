@@ -26,12 +26,12 @@ namespace Match3.Core
     
     public enum RuneType
     {
-        Attack,
-        Defence,
-        Heath,
-        Mana,
-        Gold,
-        Exp
+        Attack = 0,    // ColorId 0
+        Crit = 1,      // ColorId 1  
+        Heal = 2,      // ColorId 2
+        Defence = 3,   // ColorId 3
+        Mana = 4,      // ColorId 4
+        Exp = 5        // ColorId 5
     }
 }
 

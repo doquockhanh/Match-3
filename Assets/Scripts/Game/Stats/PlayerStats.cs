@@ -19,6 +19,12 @@ public class PlayerStats : Stats
         if (amount <= 0) return;
         Mana += amount;
     }
+    
+    public void AddCritChance(float amount)
+    {
+        if (amount <= 0) return;
+        CritChance = Mathf.Clamp01(CritChance + amount);
+    }
 
     public override void Heal(int amount)
     {

@@ -26,6 +26,11 @@ public class CombatUnit : MonoBehaviour
 
     public async Task Attack(CombatUnit target)
     {
+        await Attack(target, stats.Attack);
+    }
+
+    public async Task Attack(CombatUnit target, int damage)
+    {
         Vector3 attackPos = Vector3.Lerp(transform.position, target.transform.position, 0.66f);
         await model.DOMove(attackPos, 0.25f)
             .SetEase(Ease.OutQuad)
@@ -36,7 +41,7 @@ public class CombatUnit : MonoBehaviour
 
         await Task.Delay(attackDelay);
 
-        stats.AttackTarget(target.stats);
+        target.stats.TakeDamage(damage, stats);
 
         await target.TakeHit();
 

@@ -20,13 +20,28 @@ namespace Match3
         {
             int colorId = random.Next(0, colorCount);
             int RuneId = position.x * board.Height + position.y; // Unique ID
-            return new Rune(RuneId, colorId, RuneType.Attack);
+            RuneType runeType = GetRuneTypeFromColorId(colorId);
+            return new Rune(RuneId, colorId, runeType);
         }
         
         public Rune CreateRune(int colorId, RuneType type = RuneType.Attack)
         {
             int RuneId = random.Next(1000, 9999); // Random unique ID
             return new Rune(RuneId, colorId, type);
+        }
+        
+        private RuneType GetRuneTypeFromColorId(int colorId)
+        {
+            switch (colorId)
+            {
+                case 0: return RuneType.Attack;
+                case 1: return RuneType.Defence;
+                case 2: return RuneType.Heal;
+                case 3: return RuneType.Mana;
+                case 4: return RuneType.Crit;
+                case 5: return RuneType.Exp;
+                default: return RuneType.Attack;
+            }
         }
         
         public void FillEmptyPositions()

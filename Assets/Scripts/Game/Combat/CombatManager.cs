@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Match3;
 using UnityEngine.UI;
+using Match3.Core;
 
 public class CombatManager : MonoBehaviour
 {
@@ -14,6 +15,7 @@ public class CombatManager : MonoBehaviour
     public GameManager gameManager;
     public CombatUnit player;
     public Button playerActionButton;
+    public Match3.UI.MatchInfoPanel matchInfoPanel;
 
     [Header("Round Data")]
     public List<RoundData> roundDataList = new List<RoundData>();
@@ -69,9 +71,90 @@ public class CombatManager : MonoBehaviour
 
     private async void PlayerAction()
     {
-        playerActionButton.gameObject.SetActive(true);
-        CombatUnit randomEnemy = currentEnemies[Random.Range(0, currentEnemies.Count)];
-        await player.Attack(randomEnemy);
+        playerActionButton.gameObject.SetActive(false);
+
+        List<MatchData> matches = gameManager.GetMatchedAndClear();
+
+        Dictionary<RuneType, float> runeTypeScores = new Dictionary<RuneType, float>();
+
+        foreach (MatchData match in matches)
+        {
+            if (!runeTypeScores.ContainsKey(match.RuneType))
+            {
+                runeTypeScores[match.RuneType] = 0f;
+            }
+            runeTypeScores[match.RuneType] += match.GetScore();
+        }
+
+        foreach (KeyValuePair<RuneType, float> kvp in runeTypeScores)
+        {
+            RuneType runeType = kvp.Key;
+            float totalScore = kvp.Value;
+
+            switch (runeType)
+            {
+                case RuneType.Attack:
+                    int damage = Mathf.RoundToInt(totalScore * player.stats.Attack);
+                    CombatUnit target = currentEnemies[Random.Range(0, currentEnemies.Count)];
+                    await player.Attack(target, damage);
+                    
+                    // Update panel - giảm điểm attack đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+
+                case RuneType.Defence:
+                    int shield = Mathf.RoundToInt(totalScore * 5);
+                    player.stats.AddShield(shield);
+                    
+                    // Update panel - giảm điểm defence đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+
+                case RuneType.Heal:
+                    // Hồi máu cho player
+                    int heal = Mathf.RoundToInt(totalScore * 8);
+                    player.stats.Heal(heal);
+                    
+                    // Update panel - giảm điểm heal đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+
+                case RuneType.Mana:
+                    PlayerStats playerStatsMana = player.stats as PlayerStats;
+                    if (playerStatsMana != null)
+                        playerStatsMana.AddMana(Mathf.RoundToInt(totalScore * 10));
+                    
+                    // Update panel - giảm điểm mana đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+
+                case RuneType.Crit:
+                    // Tăng critical hit chance
+                    PlayerStats playerStats = player.stats as PlayerStats;
+                    if (playerStats != null)
+                        playerStats.AddCritChance(totalScore * 0.1f);
+                    Debug.Log($"Crit: +{totalScore * 0.1f}% crit chance");
+                    
+                    // Update panel - giảm điểm crit đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+
+                case RuneType.Exp:
+                    // Tăng experience
+                    Debug.Log($"Exp: +{totalScore} exp");
+                    
+                    // Update panel - giảm điểm exp đã sử dụng
+                    if (matchInfoPanel != null)
+                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    break;
+            }
+        }
+
         NextTurn();
     }
 
