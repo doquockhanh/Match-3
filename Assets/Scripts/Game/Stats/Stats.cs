@@ -31,7 +31,18 @@ public class Stats : MonoBehaviour
         int absorb = Mathf.Min(Shield, incoming);
         Shield -= absorb;
         int hpDmg = incoming - absorb;
-        if (hpDmg > 0) Hp = Mathf.Max(0, Hp - hpDmg);
+        if (hpDmg > 0) {
+            Hp = Mathf.Max(0, Hp - hpDmg);
+            ShowDamage(hpDmg);
+        }
+    }
+
+    private void ShowDamage(int damage)
+    {
+        // Tính chiều cao của sprite và cộng thêm offset thay vì dùng transform.position
+        float spriteHeight = GetComponent<SpriteRenderer>().bounds.size.y;
+        Vector3 offset = new Vector3(0, spriteHeight / 2 + 0.5f, 0);
+        FloatingTextManager.Instance.ShowDamage(transform.position + offset, damage);
     }
 
     public virtual void AttackTarget(Stats target)
