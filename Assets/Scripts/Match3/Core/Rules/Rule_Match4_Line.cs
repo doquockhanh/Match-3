@@ -10,8 +10,6 @@ namespace Match3.Core
         {
             if (match.Positions.Count == 4 && IsLinePattern(match.Positions))
             {
-                // Chỉ trả về action remove Runes gốc
-                // Special Rune sẽ được tạo trong GameManager
                 return new MatchAction(MatchActionType.Remove, match.Positions);
             }
             

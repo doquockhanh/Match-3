@@ -43,13 +43,13 @@ public class PlayerStatsPanel : MonoBehaviour
         {
             TextMeshProUGUI[] texts = hp.GetComponentsInChildren<TextMeshProUGUI>();
             texts[0].text = $"HP";
-            texts[1].text = $"{playerStats.Hp}";
+            texts[1].text = $"{playerStats.Hp}/{playerStats.MaxHp}";
         }
 
         if (attack != null)
         {
             TextMeshProUGUI[] texts = attack.GetComponentsInChildren<TextMeshProUGUI>();
-            texts[0].text = $"Attack";
+            texts[0].text = $"Base Attack";
             texts[1].text = $"{playerStats.Attack}";
         }
 

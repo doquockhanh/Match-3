@@ -9,8 +9,10 @@ public class CombatUnit : MonoBehaviour
     public int attackDelay = 200;
     public Vector3 originalPosition;
     public GameObject attackEffectPrefab;
+    private Vector3 originalScale;
     private Color originalColor = Color.white;
     public SpriteRenderer spriteRenderer;
+    public GameObject buffEffectPrefab;
     public Stats stats;
 
     private void Awake()
@@ -21,6 +23,10 @@ public class CombatUnit : MonoBehaviour
             spriteRenderer = GetComponent<SpriteRenderer>();
         }
         originalColor = spriteRenderer.color;
+        if (model == null)
+            model = transform;
+        originalScale = model.localScale;
+
         stats = GetComponent<Stats>();
     }
 
@@ -56,13 +62,46 @@ public class CombatUnit : MonoBehaviour
 
         var seq = DOTween.Sequence();
 
-        seq.Append(model.DOScale(new Vector3(1.1f, 0.85f, 1f), 0.1f));
+        seq.Append(model.DOScale(new Vector3(originalScale.x * 1.1f,  originalScale.y * 0.85f, originalScale.z), 0.1f));
 
         seq.Join(spriteRenderer.DOColor(Color.red, 0.1f));
 
         seq.AppendInterval(0.05f);
-        seq.Append(model.DOScale(Vector3.one, 0.1f));
+        seq.Append(model.DOScale(originalScale, 0.1f));
         seq.Join(spriteRenderer.DOColor(originalColor, 0.1f));
+
+        await seq.AsyncWaitForCompletion();
+    }
+
+    public async Task Shield(int shield)
+    {
+        if (animator != null)
+            animator.SetTrigger("Buff");
+
+        await PlayBuffEffect(Color.yellow);
+        await Task.Delay(200);
+
+        stats.AddShield(shield);
+    }
+
+    public async Task PlayBuffEffect(Color buffColor)
+    {
+        var seq = DOTween.Sequence();
+
+        if (buffEffectPrefab != null)
+        {
+            var fx = Instantiate(buffEffectPrefab, transform.position, Quaternion.identity);
+            fx.transform.SetParent(null);
+            Destroy(fx, 2f);
+        }
+
+        seq.Join(spriteRenderer.DOColor(buffColor, 0.2f));
+
+        seq.Append(model.DOScale(originalScale * 1.15f, 0.2f).SetEase(Ease.OutBack));
+        seq.AppendInterval(0.2f);
+        seq.Append(model.DOScale(originalScale, 0.2f).SetEase(Ease.InOutSine));
+
+        seq.Join(spriteRenderer.DOColor(originalColor, 0.4f));
 
         await seq.AsyncWaitForCompletion();
     }

@@ -10,8 +10,6 @@ namespace Match3.Core
         {
             if (match.Positions.Count >= 5 && IsLinePattern(match.Positions))
             {
-                // Chỉ trả về action remove Runes gốc
-                // Special Rune sẽ được tạo trong GameManager
                 return new MatchAction(MatchActionType.Remove, match.Positions);
             }
             
@@ -22,15 +20,12 @@ namespace Match3.Core
         {
             if (positions.Count < 5) return false;
             
-            // Kiểm tra xem có phải đường thẳng không
             var sortedX = positions.OrderBy(p => p.x).ToList();
             var sortedY = positions.OrderBy(p => p.y).ToList();
             
-            // Kiểm tra hàng ngang
             bool isHorizontal = sortedX.All(p => p.y == sortedX[0].y) && 
                                sortedX.Last().x - sortedX.First().x == positions.Count - 1;
             
-            // Kiểm tra hàng dọc  
             bool isVertical = sortedY.All(p => p.x == sortedY[0].x) && 
                              sortedY.Last().y - sortedY.First().y == positions.Count - 1;
             

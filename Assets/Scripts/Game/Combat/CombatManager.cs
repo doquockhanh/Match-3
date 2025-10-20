@@ -3,6 +3,7 @@ using UnityEngine;
 using Match3;
 using UnityEngine.UI;
 using Match3.Core;
+using System.Threading.Tasks;
 
 public class CombatManager : MonoBehaviour
 {
@@ -90,6 +91,7 @@ public class CombatManager : MonoBehaviour
         {
             RuneType runeType = kvp.Key;
             float totalScore = kvp.Value;
+            await Task.Delay(200);
 
             switch (runeType)
             {
@@ -98,28 +100,21 @@ public class CombatManager : MonoBehaviour
                     CombatUnit target = currentEnemies[Random.Range(0, currentEnemies.Count)];
                     await player.Attack(target, damage);
                     
-                    // Update panel - giảm điểm attack đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
 
                 case RuneType.Defence:
                     int shield = Mathf.RoundToInt(totalScore * 5);
-                    player.stats.AddShield(shield);
-                    
-                    // Update panel - giảm điểm defence đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    await player.Shield(shield);
+
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
 
                 case RuneType.Heal:
-                    // Hồi máu cho player
                     int heal = Mathf.RoundToInt(totalScore * 8);
                     player.stats.Heal(heal);
                     
-                    // Update panel - giảm điểm heal đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
 
                 case RuneType.Mana:
@@ -127,35 +122,32 @@ public class CombatManager : MonoBehaviour
                     if (playerStatsMana != null)
                         playerStatsMana.AddMana(Mathf.RoundToInt(totalScore * 10));
                     
-                    // Update panel - giảm điểm mana đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
 
                 case RuneType.Crit:
-                    // Tăng critical hit chance
                     PlayerStats playerStats = player.stats as PlayerStats;
                     if (playerStats != null)
                         playerStats.AddCritChance(totalScore * 0.1f);
-                    Debug.Log($"Crit: +{totalScore * 0.1f}% crit chance");
                     
-                    // Update panel - giảm điểm crit đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
 
                 case RuneType.Exp:
-                    // Tăng experience
                     Debug.Log($"Exp: +{totalScore} exp");
                     
-                    // Update panel - giảm điểm exp đã sử dụng
-                    if (matchInfoPanel != null)
-                        matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
+                    RemoveMatchInfo(runeType, totalScore);
                     break;
             }
         }
 
         NextTurn();
+    }
+
+    private void RemoveMatchInfo(RuneType runeType, float totalScore)
+    {
+        if (matchInfoPanel != null)
+            matchInfoPanel.RemoveMatchInfo(runeType, totalScore);
     }
 
     private void MatchAction()

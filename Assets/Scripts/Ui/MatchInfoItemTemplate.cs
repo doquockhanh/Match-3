@@ -6,13 +6,6 @@ using Match3.Core;
 
 namespace Match3.UI
 {
-    /// <summary>
-    /// Template script để attach vào MatchInfoItem prefab
-    /// Prefab cần có cấu trúc:
-    /// - Image component cho runeIcon
-    /// - TextMeshProUGUI component cho scoreText
-    /// - TextMeshProUGUI component cho runeTypeText (optional)
-    /// </summary>
     public class MatchInfoItemTemplate : MonoBehaviour
     {
         [Header("UI Components - Assign these in prefab")]
@@ -42,25 +35,6 @@ namespace Match3.UI
                 if (texts.Length > 1)
                     runeTypeText = texts[1];
             }
-        }
-        
-        public void PlayAddAnimation()
-        {
-            // Scale animation khi thêm điểm
-            transform.localScale = Vector3.zero;
-            transform.DOScale(Vector3.one, scaleAnimationDuration).SetEase(DG.Tweening.Ease.OutBack);
-        }
-        
-        public void PlayRemoveAnimation()
-        {
-            // Fade out animation khi xóa
-            var canvasGroup = GetComponent<CanvasGroup>();
-            if (canvasGroup == null)
-                canvasGroup = gameObject.AddComponent<CanvasGroup>();
-                
-            canvasGroup.DOFade(0f, fadeAnimationDuration).OnComplete(() => {
-                Destroy(gameObject);
-            });
         }
         
         public void Initialize(RuneType type, Sprite icon, float initialScore)
